@@ -223,32 +223,25 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
       >
         {isOpen ? (
           /* ── Expanded Card ── */
-          <div className="w-full max-h-[calc(100vh-32px)] flex flex-col rounded-3xl border border-white/12 overflow-hidden bg-slate-950/90 backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.6),0_0_0_1px_rgba(16,185,129,0.08)] transition-all duration-300 animate-fade-in-up">
-
-            {/* Top accent strip */}
-            <div className={`h-[2px] shrink-0 ${isThinking ? 'bg-gradient-to-r from-amber-500 via-orange-400 to-amber-500' : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500'}`} />
-
+          <div className="w-full max-h-[calc(100vh-32px)] flex flex-col rounded-2xl border border-white/10 overflow-hidden bg-[#11141c] shadow-xl transition-colors duration-200 animate-fade-in-up">
             <div className="p-4 overflow-y-auto">
               {/* Header */}
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  {/* Status dot with pulse ring */}
-                  <div className="relative flex items-center justify-center w-4 h-4">
-                    <span className={`absolute w-4 h-4 rounded-full opacity-40 animate-pulse-ring ${isThinking ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-                    <span className={`relative w-2 h-2 rounded-full ${isThinking ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-                  </div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${isThinking ? 'text-amber-400' : 'text-emerald-400'}`}>
+                  {/* Steady status dot */}
+                  <span className={`w-2 h-2 rounded-full ${isThinking ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                  <span className={`text-xs font-medium ${isThinking ? 'text-amber-400' : 'text-emerald-400'}`}>
                     {isThinking ? 'Analysing…' : 'Online'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="bg-emerald-500/10 border border-emerald-500/15 px-2 py-0.5 rounded-full text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                    <Activity className="w-2.5 h-2.5 animate-pulse" />
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                    <Activity className="w-3 h-3" />
                     {doctorName}
                   </div>
                   <button
                     onClick={() => { setIsOpen(false); setUserClosed(true); }}
-                    className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-500 hover:text-white transition-colors"
+                    className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#7a8296] hover:text-[#eef0f5] transition-colors"
                     aria-label="Minimise"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -257,32 +250,24 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
               </div>
 
               {/* Speech bubble */}
-              <div className="relative bg-white/4 border border-white/8 rounded-2xl p-3 mb-4 text-[11px] leading-relaxed text-slate-300 min-h-[72px] shadow-sm">
+              <div className="relative bg-[#1a1e28] border border-white/[0.08] rounded-xl p-3 mb-4 text-xs leading-relaxed text-[#eef0f5] min-h-[72px]">
                 {/* Tail */}
-                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[7px] border-t-white/8" />
+                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[7px] border-t-white/[0.08]" />
                 <div className="flex items-start gap-2">
                   <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                  <div className="font-medium">
+                  <div className="font-normal">
                     {displayedText}
-                    <span className="animate-pulse font-bold text-emerald-400 ml-0.5">|</span>
+                    {displayedText.length < bubbleText.length && (
+                      <span className="font-semibold text-emerald-400 ml-0.5">|</span>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Doctor Avatar */}
-              <div className={`flex justify-center ${state === 'idle' ? 'animate-doctor-bounce' : ''} ${isThinking ? 'animate-pulse' : ''}`}>
+              <div className="flex justify-center">
                 <div className="relative w-20 h-20">
-                  {/* Glow ring behind avatar */}
-                  <div className={`absolute inset-0 rounded-full blur-md opacity-40 ${isThinking ? 'bg-amber-400/30' : 'bg-emerald-400/20'}`} />
-                  <div className="relative w-full h-full rounded-full bg-slate-900/80 border border-white/10 shadow-[inset_0_4px_10px_rgba(0,0,0,0.7)] overflow-hidden flex items-center justify-center">
-                    {/* Holographic radial bg */}
-                    <div className="absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_30%_30%,rgba(16,185,129,0.12),transparent_70%)]" />
-
-                    {/* Scan line when thinking */}
-                    {isThinking && (
-                      <div className="absolute left-3 right-3 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_rgba(16,185,129,1)] animate-scan-line pointer-events-none z-30" />
-                    )}
-
+                  <div className={`relative w-full h-full rounded-full bg-[#161a24] border ${isThinking ? 'border-amber-400/40' : 'border-white/10'} overflow-hidden flex items-center justify-center`}>
                     {/* ── Male Doctor SVG ── */}
                     <svg viewBox="0 0 80 90" className="w-full h-full relative z-20 select-none" xmlns="http://www.w3.org/2000/svg">
                       {/* White coat — wider masculine shoulders */}
@@ -350,9 +335,9 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
                     </svg>
                   </div>
 
-                  {/* Heartbeat indicator */}
-                  <div className="absolute -bottom-1 right-0 bg-gradient-to-r from-rose-500 to-red-600 text-white rounded-full p-1.5 shadow-lg shadow-rose-500/30 border border-rose-400/50 z-30">
-                    <Heart className="w-2.5 h-2.5 fill-white animate-pulse" />
+                  {/* Clinical badge */}
+                  <div className="absolute -bottom-1 right-0 bg-[#1a1e28] text-rose-400 rounded-full p-1.5 border border-white/10 z-30">
+                    <Heart className="w-2.5 h-2.5 fill-rose-400" />
                   </div>
                 </div>
               </div>
@@ -362,11 +347,11 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
           /* ── Minimised Pill ── */
           <button
             onClick={() => { setIsOpen(true); setUserClosed(false); }}
-            className="flex items-center gap-2.5 bg-slate-950/95 hover:bg-slate-900 border border-white/10 hover:border-emerald-500/40 pl-1 pr-4 py-1 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.6)] group transition-all duration-200 hover:scale-[1.04] hover:shadow-[0_12px_40px_rgba(16,185,129,0.18)]"
+            className="flex items-center gap-2.5 bg-[#11141c] hover:bg-[#1a1e28] border border-white/10 hover:border-white/20 pl-1 pr-4 py-1 rounded-full shadow-lg group transition-colors duration-150"
             aria-label="Expand Assistant"
           >
             {/* Mini avatar */}
-            <div className="relative flex-shrink-0 w-10 h-10 rounded-full bg-slate-900 border border-white/10 overflow-hidden flex items-center justify-center">
+            <div className="relative flex-shrink-0 w-10 h-10 rounded-full bg-[#161a24] border border-white/10 overflow-hidden flex items-center justify-center">
             {/* ── Male Mini Doctor SVG ── */}
             <svg viewBox="0 0 80 90" className="absolute inset-0 w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
               {/* Coat — wider masculine shoulders */}
@@ -418,16 +403,16 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
               <circle cx="40" cy="63.5" r="1.5" fill="#cbd5e1"/>
             </svg>
               {/* Online dot */}
-              <div className="absolute top-0.5 right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-slate-900 animate-pulse" />
+              <div className="absolute top-0.5 right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-[#11141c]" />
             </div>
 
             {/* Label */}
             <div className="flex flex-col items-start">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1">
+              <span className="text-[10px] font-medium text-emerald-400 flex items-center gap-1">
                 <span className="w-1 h-1 bg-emerald-400 rounded-full" />
                 Assistant
               </span>
-              <span className="text-[11px] font-semibold text-slate-100 group-hover:text-white whitespace-nowrap transition-colors leading-tight">
+              <span className="text-xs font-medium text-[#eef0f5] whitespace-nowrap leading-tight">
                 {doctorName}
               </span>
             </div>

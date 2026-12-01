@@ -26,8 +26,8 @@ export function PrecautionaryAdvice({ condition }) {
         Precautionary Advice
       </h3>
       <Accordion type="single" collapsible defaultValue="item-0" className="w-full">
-        <AccordionItem value="item-0" className="border border-emerald-500/20 bg-slate-950/60 rounded-2xl px-4 overflow-hidden shadow-md">
-          <AccordionTrigger className="font-semibold text-base text-white hover:no-underline py-3.5">
+        <AccordionItem value="item-0" className="border border-white/[0.08] bg-[#11141c] rounded-xl px-4 overflow-hidden">
+          <AccordionTrigger className="font-semibold text-base text-[#eef0f5] hover:no-underline py-3.5">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <PrecautionIcon className="w-4 h-4 text-emerald-400" />

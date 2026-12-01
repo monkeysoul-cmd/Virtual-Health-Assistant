@@ -73,9 +73,9 @@ export function DoctorCard({ doctor, index = 0, onClick }) {
       </div>
 
       {/* Book Appointment CTA */}
-      <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200">
-        <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Tap to book</span>
-        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-3 py-1.5 rounded-full transition-all duration-150">
+      <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150">
+        <span className="text-xs text-[#7a8296] font-medium">Tap to book</span>
+        <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-3 py-1.5 rounded-lg transition-colors duration-150">
           <Calendar className="w-3 h-3" />
           Book Appointment
         </div>
