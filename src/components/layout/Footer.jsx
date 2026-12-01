@@ -6,9 +6,9 @@ import { Heart } from 'lucide-react';
  */
 export function Footer() {
   return (
-    <footer className="relative w-full z-10 border-t border-white/5 py-6 text-center">
-      <div className="flex items-center justify-center gap-2 text-sm text-slate-700">
-        <Heart className="w-3.5 h-3.5 text-rose-500/50 animate-heartbeat" />
+    <footer className="relative w-full z-10 border-t border-white/[0.08] py-6 text-center">
+      <div className="flex items-center justify-center gap-2 text-sm text-[#7a8296]">
+        <Heart className="w-3.5 h-3.5 text-rose-400/70" />
         <span>© {new Date().getFullYear()} Virtual Health Assistant — Demo only, not for real medical use.</span>
       </div>
     </footer>

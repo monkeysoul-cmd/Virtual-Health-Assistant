@@ -7,7 +7,7 @@ import { DoctorDirectory } from '@/components/features/doctor-directory';
 
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-start overflow-hidden bg-slate-950">
+    <div className="relative flex min-h-screen flex-col items-center justify-start overflow-hidden bg-[#0b0d14]">
       {/* Dynamic ambient background mesh & glowing orbs */}
       <BackgroundMesh />
 

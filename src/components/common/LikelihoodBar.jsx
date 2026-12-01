@@ -14,16 +14,16 @@ export function LikelihoodBar({ value, color = 'emerald' }) {
   }, [value]);
 
   const colorMap = {
-    emerald: 'from-emerald-500 to-teal-400',
-    amber: 'from-amber-500 to-yellow-400',
-    rose: 'from-rose-500 to-red-400',
+    emerald: 'bg-emerald-500',
+    amber: 'bg-amber-500',
+    rose: 'bg-rose-500',
   };
 
   return (
     <div className="likelihood-bar-track w-full mt-1.5 h-1.5 bg-slate-800 rounded-full overflow-hidden">
       <div
-        className={`likelihood-bar-fill h-full rounded-full bg-gradient-to-r ${colorMap[color] || colorMap.emerald}`}
-        style={{ width: `${width}%`, transition: 'width 0.9s cubic-bezier(0.16, 1, 0.3, 1)' }}
+        className={`likelihood-bar-fill h-full rounded-full ${colorMap[color] || colorMap.emerald}`}
+        style={{ width: `${width}%`, transition: 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
     </div>
   );
