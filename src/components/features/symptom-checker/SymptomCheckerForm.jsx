@@ -169,19 +169,16 @@ export function SymptomCheckerForm() {
     <div className="w-full mx-auto space-y-8">
 
       {/* ─── Symptom Checker Card ─── */}
-      <div className="glass-panel rounded-2xl border border-white/8 shadow-2xl overflow-hidden animate-fade-in-up">
-        {/* Top accent strip */}
-        <div className="h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500" />
-
+      <div className="glass-panel rounded-2xl border border-white/[0.08] overflow-hidden animate-fade-in-up">
         <div className="p-6 md:p-8">
           {/* Header */}
           <div className="flex items-start gap-4 mb-6">
-            <div className="bg-emerald-500/15 border border-emerald-500/25 p-3 rounded-2xl shrink-0">
-              <FileText className="w-6 h-6 text-emerald-400" />
+            <div className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl shrink-0">
+              <FileText className="w-6 h-6 text-emerald-400" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="font-headline font-bold text-2xl text-white">Symptom Checker</h2>
-              <p className="text-slate-400 text-sm mt-1">
+              <h2 className="font-headline font-semibold text-2xl text-[#eef0f5]">Symptom Checker</h2>
+              <p className="text-[#a3a9b8] text-sm mt-1">
                 Describe your symptoms or select from the quick-add options below.
               </p>
             </div>
@@ -189,20 +186,20 @@ export function SymptomCheckerForm() {
 
           {/* Common Symptoms */}
           <div className="mb-5">
-            <h4 className="font-semibold mb-3 text-xs text-slate-500 flex items-center gap-1.5 uppercase tracking-wider">
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-              Common Symptoms
+            <h4 className="font-medium mb-3 text-xs text-[#7a8296] flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+              Common symptoms
             </h4>
             <div className="flex flex-wrap gap-2">
               {commonSymptoms.map((symptom, i) => (
                 <button
                   key={symptom}
                   type="button"
-                  style={{ animationDelay: `${i * 25}ms` }}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 hover:bg-emerald-500 hover:text-emerald-950 hover:border-emerald-400 hover:shadow-[0_0_14px_rgba(16,185,129,0.4)] transition-all duration-150 tag-pop animate-fade-in-up flex items-center gap-1.5"
+                  style={{ animationDelay: `${Math.min(i, 5) * 25}ms` }}
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium bg-[#1a1e28] border border-white/[0.08] text-[#eef0f5] hover:bg-emerald-500/15 hover:text-emerald-300 hover:border-emerald-500/30 transition-colors duration-150 tag-pop animate-fade-in-up flex items-center gap-1.5"
                   onClick={() => addSymptom(symptom)}
                 >
-                  <PlusCircle className="w-3 h-3" />
+                  <PlusCircle className="w-3 h-3 text-[#a3a9b8]" />
                   {symptom}
                 </button>
               ))}
@@ -211,20 +208,20 @@ export function SymptomCheckerForm() {
 
           {/* Common Conditions */}
           <div className="mb-6">
-            <h4 className="font-semibold mb-3 text-xs text-slate-500 flex items-center gap-1.5 uppercase tracking-wider">
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
-              Common Conditions
+            <h4 className="font-medium mb-3 text-xs text-[#7a8296] flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+              Common conditions
             </h4>
             <div className="flex flex-wrap gap-2">
               {['common cold', 'influenza (flu)', 'migraine', 'allergic rhinitis', 'tension headache', 'gastroenteritis'].map((condition, i) => (
                 <button
                   key={condition}
                   type="button"
-                  style={{ animationDelay: `${i * 25}ms` }}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 hover:bg-indigo-500 hover:text-indigo-950 hover:border-indigo-400 hover:shadow-[0_0_14px_rgba(99,102,241,0.4)] transition-all duration-150 tag-pop animate-fade-in-up flex items-center gap-1.5 capitalize"
+                  style={{ animationDelay: `${Math.min(i, 5) * 25}ms` }}
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium bg-[#1a1e28] border border-white/[0.08] text-[#eef0f5] hover:bg-emerald-500/15 hover:text-emerald-300 hover:border-emerald-500/30 transition-colors duration-150 tag-pop animate-fade-in-up flex items-center gap-1.5 capitalize"
                   onClick={() => addConditionSymptoms(condition)}
                 >
-                  <PlusCircle className="w-3 h-3" />
+                  <PlusCircle className="w-3 h-3 text-[#a3a9b8]" />
                   {condition}
                 </button>
               ))}
@@ -242,7 +239,7 @@ export function SymptomCheckerForm() {
               <Textarea
                 name="symptoms"
                 placeholder="I'm experiencing headache, mild fever, and a sore throat for 2 days…"
-                className="min-h-[130px] text-sm pr-12 bg-slate-900 text-slate-100 border-white/10 focus-visible:ring-emerald-500 focus-visible:border-emerald-500/50 transition-all duration-200 resize-none rounded-xl placeholder:text-slate-600"
+                className="min-h-[130px] text-sm pr-12 bg-[#161a24] text-[#eef0f5] border-white/10 focus-visible:ring-emerald-500 focus-visible:border-emerald-500/50 transition-colors duration-150 resize-none rounded-xl placeholder:text-[#7a8296]"
                 required
                 value={symptoms}
                 onChange={e => {
@@ -254,16 +251,16 @@ export function SymptomCheckerForm() {
               {symptoms && (
                 <button
                   type="button"
-                  className="absolute right-3 top-3 h-7 w-7 rounded-full hover:bg-white/10 transition-all duration-150 flex items-center justify-center"
+                  className="absolute right-3 top-3 h-7 w-7 rounded-full hover:bg-white/10 transition-colors duration-150 flex items-center justify-center"
                   onClick={handleClear}
                   aria-label="Clear symptoms"
                 >
-                  <X className="h-3.5 w-3.5 text-slate-400" />
+                  <X className="h-3.5 w-3.5 text-[#a3a9b8]" />
                 </button>
               )}
             </div>
             <div className="flex items-center justify-between gap-4">
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-[#7a8296]">
                 {symptoms.length > 0 ? `${symptoms.split(',').filter(s => s.trim()).length} symptom(s) added` : 'No symptoms added yet'}
               </p>
               <SubmitButton />
@@ -276,55 +273,48 @@ export function SymptomCheckerForm() {
       {assessmentResult.potentialConditions?.length > 0 && (
         <div
           ref={resultsRef}
-          className="glass-panel rounded-2xl border border-white/8 shadow-2xl overflow-hidden animate-card-reveal"
+          className="glass-panel rounded-2xl border border-white/[0.08] overflow-hidden animate-card-reveal"
         >
-          {/* Top accent with emerald */}
-          <div className="h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500" />
-
           <div className="p-6 md:p-8 space-y-8">
             {/* Header */}
             <div className="flex items-center gap-3">
-              <div className="bg-emerald-500/15 border border-emerald-500/25 p-3 rounded-2xl">
-                <Stethoscope className="w-6 h-6 text-emerald-400" />
+              <div className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl">
+                <Stethoscope className="w-6 h-6 text-emerald-400" strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="font-headline font-bold text-2xl text-white">Assessment Results</h2>
-                <p className="text-slate-400 text-sm mt-0.5">Based on your reported symptoms — not a medical diagnosis.</p>
+                <h2 className="font-headline font-semibold text-2xl text-[#eef0f5]">Assessment Results</h2>
+                <p className="text-[#a3a9b8] text-sm mt-0.5">Based on your reported symptoms — not a medical diagnosis.</p>
               </div>
             </div>
 
             {/* ── Most Probable Condition ── */}
             {mostProbableCondition && (
               <>
-                <div className="relative rounded-2xl border-2 border-emerald-400/50 bg-gradient-to-br from-emerald-500/12 via-emerald-500/5 to-teal-500/5 p-5 md:p-7 overflow-hidden animate-pulse-glow animate-scale-in">
-                  {/* Decorative blobs */}
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/8 rounded-full filter blur-3xl pointer-events-none" />
-                  <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-teal-500/6 rounded-full filter blur-2xl pointer-events-none" />
-
+                <div className="relative rounded-2xl border border-emerald-500/30 bg-[#151a24] p-5 md:p-7 overflow-hidden animate-scale-in">
                   {/* Top row */}
                   <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-emerald-400 animate-spin-slow" />
-                      <h3 className="text-xl font-bold text-emerald-400 font-headline">Top Recommendation</h3>
+                      <Sparkles className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                      <h3 className="text-lg font-semibold text-emerald-400 font-headline">Top Recommendation</h3>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-emerald-500 text-emerald-950 px-3.5 py-1.5 rounded-full font-bold text-sm shadow-lg shadow-emerald-500/30 animate-neon-border">
+                    <div className="inline-flex items-center gap-1.5 bg-emerald-500 text-emerald-950 px-3 py-1 rounded-lg font-semibold text-sm tabular-nums">
                       <Award className="w-4 h-4" />
                       {mostProbableCondition.likelihood}% Match
                     </div>
                   </div>
 
                   {/* Condition name — highlighted and prominent */}
-                  <div className="relative z-10 mb-5 p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-emerald-400/40 shadow-[0_4px_24px_rgba(16,185,129,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="relative z-10 mb-5 p-4 sm:p-5 rounded-xl bg-[#11141c] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400/90 block mb-1">
-                        Identified Condition / Disease
+                      <span className="text-xs font-medium text-emerald-400 block mb-1">
+                        Identified condition
                       </span>
-                      <h4 className="text-2xl sm:text-3xl font-extrabold tracking-tight capitalize bg-gradient-to-r from-emerald-200 via-teal-100 to-white bg-clip-text text-transparent drop-shadow-sm">
+                      <h4 className="text-2xl sm:text-3xl font-semibold tracking-tight capitalize text-[#eef0f5]">
                         {mostProbableCondition.condition}
                       </h4>
                     </div>
-                    <div className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0 shadow-inner">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-0.5" />
+                    <div className="inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
                       Primary Assessment
                     </div>
                   </div>
@@ -349,8 +339,8 @@ export function SymptomCheckerForm() {
             {otherConditions?.length > 0 && (
               <div className="space-y-4">
                 <div className="glow-divider" />
-                <h3 className="text-lg font-bold tracking-tight font-headline text-slate-100 pt-2 flex items-center gap-2">
-                  <Stethoscope className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-lg font-semibold tracking-tight font-headline text-[#eef0f5] pt-2 flex items-center gap-2">
+                  <Stethoscope className="w-5 h-5 text-[#a3a9b8]" strokeWidth={1.5} />
                   Other Possibilities
                 </h3>
 
@@ -361,29 +351,29 @@ export function SymptomCheckerForm() {
                     return (
                       <div
                         key={index}
-                        style={{ animationDelay: `${index * 60}ms` }}
-                        className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-md p-5 transition-all duration-200 hover:border-white/15 animate-slide-in-right"
+                        style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
+                        className="rounded-xl border border-white/[0.08] bg-[#161a24] p-5 transition-colors duration-150 hover:border-white/[0.15] animate-slide-in-right"
                       >
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                              <span className="text-base sm:text-lg font-extrabold px-3.5 py-1.5 capitalize rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-100 shadow-[0_0_14px_rgba(99,102,241,0.18)] tracking-wide">
+                              <span className="text-base sm:text-lg font-semibold px-3 py-1 capitalize rounded-lg bg-[#1a1e28] border border-white/10 text-[#eef0f5]">
                                 {item.condition}
                               </span>
-                              <span className="text-xs font-bold text-slate-300 bg-white/8 px-3 py-1 rounded-lg border border-white/10 shrink-0">
+                              <span className="text-xs font-medium text-[#a3a9b8] bg-white/[0.05] px-2.5 py-1 rounded-md border border-white/[0.08] shrink-0 tabular-nums">
                                 {item.likelihood}% Match
                               </span>
                               {item.likelihood < 50 ? (
-                                <span className="text-[11px] bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold px-2.5 py-0.5 rounded-md shrink-0">Low Likelihood</span>
+                                <span className="text-xs bg-rose-500/10 text-rose-300 border border-rose-500/20 font-medium px-2.5 py-0.5 rounded-md shrink-0">Low Likelihood</span>
                               ) : (
-                                <span className="text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold px-2.5 py-0.5 rounded-md shrink-0">Moderate Likelihood</span>
+                                <span className="text-xs bg-amber-500/10 text-amber-300 border border-amber-500/20 font-medium px-2.5 py-0.5 rounded-md shrink-0">Moderate Likelihood</span>
                               )}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => setExpandedOtherConditions(prev => ({ ...prev, [index]: !prev[index] }))}
-                            className="flex items-center gap-1.5 font-bold text-xs bg-white/5 border border-white/10 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl px-3 py-2 transition-all duration-150 shrink-0 btn-press"
+                            className="flex items-center gap-1.5 font-medium text-xs bg-[#1a1e28] border border-white/10 hover:bg-[#232836] text-[#eef0f5] rounded-lg px-3 py-2 transition-colors duration-150 shrink-0 btn-press"
                           >
                             <span>{isExpanded ? 'Hide' : 'View Plan'}</span>
                             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -395,7 +385,7 @@ export function SymptomCheckerForm() {
                         </div>
 
                         {isExpanded && (
-                          <div className="mt-4 pt-4 border-t border-white/8 space-y-4 animate-fade-in-up">
+                          <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-4 animate-fade-in-up">
                             <PrecautionaryAdvice condition={item} />
                             <TestSuggestions conditions={[item.condition]} />
                             {item.prescribedPlan && (
@@ -415,16 +405,15 @@ export function SymptomCheckerForm() {
             )}
 
             {/* ── Recommended Doctor ── */}
-            <div className="glass-card rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-indigo-500/8 via-transparent to-emerald-500/5 shadow-xl relative overflow-hidden animate-slide-in-left">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-indigo-500/6 rounded-full filter blur-3xl pointer-events-none" />
+            <div className="glass-card rounded-2xl border border-white/[0.08] bg-[#161a24] relative overflow-hidden animate-slide-in-left">
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="bg-indigo-500/15 border border-indigo-500/25 p-2.5 rounded-xl">
-                    <User className="w-5 h-5 text-indigo-400" />
+                  <div className="bg-white/[0.05] border border-white/10 p-2.5 rounded-xl">
+                    <User className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
                   </div>
-                  <h3 className="font-headline font-bold text-lg text-white">Next Steps: See a Professional</h3>
+                  <h3 className="font-headline font-semibold text-lg text-[#eef0f5]">Next Steps: See a Professional</h3>
                 </div>
-                <p className="text-slate-400 text-sm mb-5">
+                <p className="text-[#a3a9b8] text-sm mb-5">
                   {recommendedDoctor
                     ? 'Based on your assessment, we recommend this specialist:'
                     : 'This AI assessment is a helpful first step. Please consult a qualified healthcare provider.'}
@@ -444,31 +433,31 @@ export function SymptomCheckerForm() {
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-headline font-bold text-base text-white">{recommendedDoctor.name}</div>
+                          <div className="font-headline font-semibold text-base text-[#eef0f5]">{recommendedDoctor.name}</div>
                           <div className="flex items-center gap-1 mt-1">
                             {[...Array(5)].map((_, i) => (
                               <Star key={i} className={`w-3 h-3 ${i < 4 ? 'text-amber-400 fill-amber-400' : 'text-slate-600'}`} />
                             ))}
-                            <span className="text-xs text-slate-500 ml-1">4.0</span>
+                            <span className="text-xs text-[#7a8296] ml-1 tabular-nums">4.0</span>
                           </div>
                         </div>
                         <span className="avail-dot shrink-0" />
                       </div>
                       <div className="mt-4 space-y-2">
-                        <div className="flex items-center gap-2 text-sm text-slate-400">
+                        <div className="flex items-center gap-2 text-sm text-[#a3a9b8]">
                           <Stethoscope className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>{recommendedDoctor.specialty}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-400">
+                        <div className="flex items-center gap-2 text-sm text-[#a3a9b8]">
                           <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>{recommendedDoctor.area}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-400">
+                        <div className="flex items-center gap-2 text-sm text-[#a3a9b8]">
                           <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span>{recommendedDoctor.contact}</span>
+                          <span className="tabular-nums">{recommendedDoctor.contact}</span>
                         </div>
                       </div>
-                      <div className="mt-4 flex items-center justify-end gap-2 text-sm font-semibold text-emerald-400">
+                      <div className="mt-4 flex items-center justify-end gap-2 text-sm font-medium text-emerald-400">
                         <Calendar className="w-4 h-4" />
                         Book an Appointment →
                       </div>
@@ -486,11 +475,11 @@ export function SymptomCheckerForm() {
             </div>
 
             {/* Disclaimer */}
-            <div className="bg-rose-500/5 border border-rose-500/20 rounded-2xl p-4 flex items-start gap-3 animate-fade-in-up">
+            <div className="bg-rose-500/5 border border-rose-500/20 rounded-xl p-4 flex items-start gap-3 animate-fade-in-up">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
               <div>
-                <div className="text-sm font-bold text-rose-400 mb-0.5">Important Disclaimer</div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <div className="text-sm font-semibold text-rose-400 mb-0.5">Important Disclaimer</div>
+                <p className="text-xs text-[#a3a9b8] leading-relaxed">
                   This tool is for informational purposes only and does not constitute medical advice.
                   Please consult with a qualified healthcare professional for any health concerns.
                 </p>

@@ -80,19 +80,19 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
 
   return (
     <Dialog open={Boolean(doctor)} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="sm:max-w-[440px] glass-dialog border border-white/10 shadow-2xl animate-fade-in-up">
+      <DialogContent className="sm:max-w-[440px] glass-dialog border border-white/10 animate-fade-in-up">
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl text-gradient">
+          <DialogTitle className="font-headline text-2xl text-[#eef0f5]">
             Book Appointment
           </DialogTitle>
-          <DialogDescription className="font-medium text-foreground">
+          <DialogDescription className="font-medium text-[#a3a9b8]">
             {doctor.name} — {doctor.specialty}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-3.5 py-3">
           {/* Calendar */}
-          <div className="flex justify-center bg-slate-950/40 backdrop-blur-md p-2.5 rounded-2xl border border-white/10 shadow-inner">
+          <div className="flex justify-center bg-[#161a24] p-2.5 rounded-xl border border-white/[0.08]">
             <Calendar
               mode="single"
               selected={selectedDate}
@@ -104,7 +104,7 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
 
           {/* Time Slot Picker */}
           <div>
-            <label className="text-xs font-semibold text-slate-400 mb-1.5 block">Select Time Slot</label>
+            <label className="text-xs font-medium text-[#a3a9b8] mb-1.5 block">Select Time Slot</label>
             <div className="grid grid-cols-3 gap-2 mb-2">
               {availableTimes.map(time => {
                 const isSelected = selectedTime === time;
@@ -113,10 +113,10 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
                     key={time}
                     type="button"
                     onClick={() => setSelectedTime(time)}
-                    className={`py-1.5 px-2 text-xs font-semibold rounded-xl border transition-all duration-150 ${
+                    className={`py-1.5 px-2 text-xs font-medium rounded-lg border transition-colors duration-150 tabular-nums ${
                       isSelected
-                        ? 'bg-emerald-500 text-emerald-950 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
-                        : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                        ? 'bg-emerald-500 text-emerald-950 border-emerald-400 font-semibold'
+                        : 'bg-[#1a1e28] border-white/[0.08] text-[#eef0f5] hover:bg-[#232836]'
                     }`}
                   >
                     {time}
@@ -125,10 +125,10 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
               })}
             </div>
             <Select onValueChange={setSelectedTime} value={selectedTime}>
-              <SelectTrigger className="bg-white/5 border-white/10 focus:ring-emerald-500 text-xs">
+              <SelectTrigger className="bg-[#1a1e28] border-white/10 focus:ring-emerald-500 text-xs">
                 <SelectValue placeholder="Or choose time from dropdown..." />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-white/10 text-foreground">
+              <SelectContent className="bg-[#11141c] border-white/10 text-foreground">
                 {availableTimes.map(time => (
                   <SelectItem key={time} value={time} className="focus:bg-emerald-500/20 focus:text-foreground">
                     {time}
@@ -141,29 +141,29 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
           {/* Patient Details */}
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 mb-1 block">Patient Name</label>
+              <label className="text-xs font-medium text-[#a3a9b8] mb-1 block">Patient Name</label>
               <div className="relative">
                 <Input
                   type="text"
                   placeholder="e.g. Rahul Sharma"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  className="bg-white/5 border-white/10 text-xs h-8 pl-7"
+                  className="bg-[#1a1e28] border-white/10 text-xs h-8 pl-7"
                 />
-                <User className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2.5 pointer-events-none" />
+                <User className="w-3.5 h-3.5 text-[#7a8296] absolute left-2 top-2.5 pointer-events-none" />
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 mb-1 block">Phone Number</label>
+              <label className="text-xs font-medium text-[#a3a9b8] mb-1 block">Phone Number</label>
               <div className="relative">
                 <Input
                   type="tel"
                   placeholder="+91 98765 XXXXX"
                   value={patientPhone}
                   onChange={(e) => setPatientPhone(e.target.value)}
-                  className="bg-white/5 border-white/10 text-xs h-8 pl-7"
+                  className="bg-[#1a1e28] border-white/10 text-xs h-8 pl-7"
                 />
-                <Phone className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2.5 pointer-events-none" />
+                <Phone className="w-3.5 h-3.5 text-[#7a8296] absolute left-2 top-2.5 pointer-events-none" />
               </div>
             </div>
           </div>
@@ -174,14 +174,14 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
             variant="outline"
             onClick={() => onClose()}
             disabled={isSubmitting}
-            className="border-white/10 hover:bg-white/10 text-foreground"
+            className="border-white/10 bg-[#1a1e28] hover:bg-[#232836] text-[#eef0f5]"
           >
             Cancel
           </Button>
           <Button
             onClick={handleBooking}
             disabled={isSubmitting}
-            className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold"
+            className="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold"
           >
             {isSubmitting ? (
               <>

@@ -89,28 +89,25 @@ export function PrescribedPlanCard({ plan, doctorName = 'Dr. Amit Patel', condit
   const tests = testsData ? testsData.tests : [];
 
   return (
-    <div className="relative glass-panel rounded-2xl border border-white/7 overflow-hidden mt-6 animate-card-reveal shadow-2xl">
+    <div className="relative glass-panel rounded-2xl border border-white/[0.08] overflow-hidden mt-6 animate-card-reveal">
       {/* Watermark */}
-      <div className="absolute right-6 bottom-14 text-[140px] font-extrabold text-white/[0.025] select-none pointer-events-none font-serif leading-none">Rx</div>
-
-      {/* Top gradient accent */}
-      <div className="h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500" />
+      <div className="absolute right-6 bottom-14 text-[140px] font-bold text-white/[0.025] select-none pointer-events-none font-serif leading-none">Rx</div>
 
       <div className="p-6 md:p-8">
         {/* ── Clinic Header ── */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/8 pb-5 mb-6 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/[0.08] pb-5 mb-6 gap-4">
           <div className="flex items-center gap-3">
-            <div className="bg-emerald-500/15 border border-emerald-500/25 p-2.5 rounded-2xl">
-              <Activity className="w-5 h-5 text-emerald-400 animate-pulse" />
+            <div className="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl">
+              <Activity className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
             </div>
             <div>
-              <h4 className="text-base font-extrabold font-headline text-white tracking-tight">VIRTUAL HEALTH CLINIC</h4>
-              <p className="text-[10px] text-slate-500 uppercase font-semibold tracking-widest">Automated Clinical Care Network</p>
+              <h4 className="text-base font-semibold font-headline text-[#eef0f5] tracking-tight">Virtual Health Clinic</h4>
+              <p className="text-xs text-[#7a8296]">Automated clinical care network</p>
             </div>
           </div>
-          <div className="text-left sm:text-right text-xs text-slate-500 font-medium">
-            <div><span className="font-bold text-slate-400">Serial ID:</span> <span className="text-emerald-400 font-bold">{rxNumber}</span></div>
-            <div className="mt-1"><span className="font-bold text-slate-400">Date:</span> {currentDate}</div>
+          <div className="text-left sm:text-right text-xs text-[#7a8296] font-medium tabular-nums">
+            <div><span className="font-semibold text-[#a3a9b8]">Serial ID:</span> <span className="text-emerald-400 font-semibold">{rxNumber}</span></div>
+            <div className="mt-1"><span className="font-semibold text-[#a3a9b8]">Date:</span> {currentDate}</div>
           </div>
         </div>
 
@@ -118,10 +115,10 @@ export function PrescribedPlanCard({ plan, doctorName = 'Dr. Amit Patel', condit
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <FileText className="w-4.5 h-4.5 text-emerald-400" style={{ width: '1.125rem', height: '1.125rem' }} />
-            <h3 className="text-lg font-bold font-headline text-emerald-400 tracking-tight">Prescribed Recovery Plan</h3>
+            <h3 className="text-lg font-semibold font-headline text-emerald-400 tracking-tight">Prescribed Recovery Plan</h3>
           </div>
           {conditionName && (
-            <span className="inline-flex items-center px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.2)] capitalize tracking-wide">
+            <span className="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 capitalize">
               {conditionName}
             </span>
           )}
@@ -187,13 +184,12 @@ export function PrescribedPlanCard({ plan, doctorName = 'Dr. Amit Patel', condit
 
           {/* V. Diagnostic Tests (full width) */}
           {tests?.length > 0 && (
-            <div className="md:col-span-2 rx-section border-emerald-500/10 hover:border-emerald-500/20 bg-emerald-500/3 relative overflow-hidden">
-              <div className="absolute -top-12 -right-12 w-24 h-24 bg-emerald-500/6 rounded-full filter blur-xl pointer-events-none" />
+            <div className="md:col-span-2 rx-section border-emerald-500/15 hover:border-emerald-500/25 bg-emerald-500/[0.03] relative overflow-hidden">
               <div className="flex items-center gap-2.5 mb-4">
                 <div className="p-1.5 bg-emerald-500/10 rounded-lg text-emerald-400">
                   <FlaskConical className="w-4.5 h-4.5" style={{ width: '1.125rem', height: '1.125rem' }} />
                 </div>
-                <h5 className="font-bold text-slate-200 text-sm tracking-tight">V. Recommended Diagnostic Tests</h5>
+                <h5 className="font-semibold text-[#eef0f5] text-sm tracking-tight">V. Recommended Diagnostic Tests</h5>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {tests.map((test, idx) => {
@@ -204,51 +200,51 @@ export function PrescribedPlanCard({ plan, doctorName = 'Dr. Amit Patel', condit
                         <TestIcon className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-semibold text-slate-200 text-xs flex items-center gap-1.5 flex-wrap">
+                        <div className="font-semibold text-[#eef0f5] text-xs flex items-center gap-1.5 flex-wrap">
                           {test.name}
                           {test.recommended && (
-                            <span className="text-[9px] px-1.5 py-0.5 bg-emerald-500 text-emerald-950 font-bold rounded-full flex items-center gap-0.5">
+                            <span className="text-[10px] px-1.5 py-0.5 bg-emerald-500 text-emerald-950 font-semibold rounded-md flex items-center gap-0.5">
                               <Star className="w-2 h-2 fill-emerald-950" /> Recommended
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{test.description}</p>
+                        <p className="text-[11px] text-[#7a8296] mt-0.5 leading-relaxed">{test.description}</p>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <p className="text-[9px] text-emerald-500/60 font-semibold mt-4 block border-t border-emerald-500/10 pt-2 uppercase tracking-wider">
-                Diagnostic & Monitoring Protocols
+              <p className="text-[11px] text-emerald-400/70 font-medium mt-4 block border-t border-emerald-500/10 pt-2">
+                Diagnostic & monitoring protocols
               </p>
             </div>
           )}
         </div>
 
         {/* ── Signature & Stamp ── */}
-        <div className="mt-8 pt-6 border-t border-white/8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 relative z-10">
+        <div className="mt-8 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 relative z-10">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full border border-dashed border-emerald-500/35 flex items-center justify-center relative">
               <div className="w-9 h-9 rounded-full border border-emerald-500/25 bg-emerald-500/5 flex items-center justify-center">
-                <ClipboardList className="w-4 h-4 text-emerald-500/50 animate-pulse" />
+                <ClipboardList className="w-4 h-4 text-emerald-500/70" />
               </div>
             </div>
-            <div className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
+            <div className="text-xs text-[#7a8296] font-medium">
               <div>VHA Medical Board</div>
-              <div className="text-emerald-400 font-bold mt-0.5">Verified Case File</div>
+              <div className="text-emerald-400 font-semibold mt-0.5">Verified Case File</div>
             </div>
           </div>
 
           <div className="text-left sm:text-right flex flex-col items-start sm:items-end">
-            <div className="font-serif italic text-emerald-400 text-xl font-bold tracking-wide mb-0.5 px-3 border-b border-white/10 select-none">
+            <div className="font-serif italic text-emerald-400 text-xl font-semibold tracking-wide mb-0.5 px-3 border-b border-white/10 select-none">
               {doctorName}
             </div>
-            <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Authorized Medical Signature</div>
+            <div className="text-[11px] text-[#7a8296] font-medium">Authorized medical signature</div>
           </div>
         </div>
 
         {/* Disclaimer */}
-        <p className="text-[10px] text-slate-700 leading-relaxed text-center mt-5 pt-4 border-t border-white/5">
+        <p className="text-[11px] text-[#7a8296] leading-relaxed text-center mt-5 pt-4 border-t border-white/[0.06]">
           Disclaimer: This automated care plan is based on self-reported symptoms and does not constitute an official prescription or substitute for a formal clinical examination by a physician.
         </p>
       </div>

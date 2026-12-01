@@ -27,17 +27,17 @@ export function TestSuggestions({ conditions }) {
             return (
               <Card
                 key={`${index}-${testIndex}`}
-                className="glass-card bg-slate-950/60 border border-emerald-500/20 hover:border-emerald-500/40 shadow-lg rounded-2xl overflow-hidden transition-all duration-200"
+                className="glass-card bg-[#11141c] border border-white/[0.08] hover:border-emerald-500/30 rounded-xl overflow-hidden transition-colors duration-150"
               >
                 <CardHeader className="flex flex-row items-center gap-3.5 space-y-0 p-4 pb-2">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
                     <TestIcon className="w-5 h-5 text-emerald-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <CardTitle className="text-sm font-bold flex items-center justify-between gap-2 text-white">
+                    <CardTitle className="text-sm font-semibold flex items-center justify-between gap-2 text-[#eef0f5]">
                       <span className="truncate">{test.name}</span>
                       {test.recommended && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-emerald-950 shrink-0 shadow-sm">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500 text-emerald-950 shrink-0">
                           <Star className="w-2.5 h-2.5 fill-emerald-950" />
                           Recommended
                         </span>
