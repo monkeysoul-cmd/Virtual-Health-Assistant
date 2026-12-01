@@ -56,7 +56,7 @@ export function DoctorDirectory() {
       }));
       setAiDoctors(doctorsWithIcons);
       toast({
-        title: '✅ Search Complete',
+        title: 'Search Complete',
         description: `Found ${result.doctors.length} doctor${result.doctors.length !== 1 ? 's' : ''}.`,
       });
     }
@@ -75,27 +75,27 @@ export function DoctorDirectory() {
       {/* ── Section Header ── */}
       <div className="text-center mb-10 animate-fade-in-up">
         <span className="section-badge mb-4 inline-flex">
-          <Users className="w-3 h-3" />
+          <Users className="w-3.5 h-3.5" />
           Verified Specialists
         </span>
-        <h2 className="mt-4 font-headline font-bold text-3xl sm:text-4xl text-white tracking-tight">
-          Find a <span className="text-gradient">Doctor</span>
+        <h2 className="mt-4 font-headline font-semibold text-3xl sm:text-4xl text-[#eef0f5] tracking-tight">
+          Find a Doctor
         </h2>
-        <p className="mt-3 text-slate-400 max-w-lg mx-auto text-sm">
+        <p className="mt-3 text-[#a3a9b8] max-w-lg mx-auto text-sm">
           Search our directory of verified specialists, or use AI Finder to locate doctors anywhere across India.
         </p>
       </div>
 
       {/* ── Mode Segmented Control ── */}
       <div className="flex justify-center mb-6 animate-fade-in-up [animation-delay:60ms]">
-        <div className="flex p-1 rounded-xl bg-white/5 border border-white/8 gap-1">
+        <div className="flex p-1 rounded-xl bg-[#11141c] border border-white/[0.08] gap-1">
           <button
             type="button"
             onClick={() => { setIsAiMode(false); setSearchQuery(''); setAiDoctors([]); }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 btn-press ${
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 btn-press ${
               !isAiMode
-                ? 'bg-emerald-500 text-emerald-950 shadow-lg shadow-emerald-500/25'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'bg-emerald-500 text-emerald-950 font-semibold'
+                : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04]'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
@@ -104,10 +104,10 @@ export function DoctorDirectory() {
           <button
             type="button"
             onClick={() => { setIsAiMode(true); setSearchQuery(''); setAiDoctors([]); }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 btn-press ${
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 btn-press ${
               isAiMode
-                ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'bg-emerald-500 text-emerald-950 font-semibold'
+                : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -120,23 +120,23 @@ export function DoctorDirectory() {
       <div className="max-w-lg mx-auto mb-8 animate-fade-in-up [animation-delay:120ms]">
         <div className="relative flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7a8296]" />
             <Input
               type="text"
               placeholder={isAiMode ? 'Search any area in India (e.g. Noida Sector 62)…' : 'Search by area, specialty, or name…'}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && isAiMode) handleAiSearch(); }}
-              className="pl-10 pr-10 py-3 bg-white/5 border-white/10 focus-visible:ring-emerald-500 focus-visible:border-emerald-500/50 transition-all duration-200 rounded-xl"
+              className="pl-10 pr-10 py-3 bg-[#11141c] border-white/10 focus-visible:ring-emerald-500 focus-visible:border-emerald-500/50 transition-colors duration-150 rounded-xl"
               aria-label="Search doctors"
             />
             {searchQuery && (
               <button
-                className="absolute right-3 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full hover:bg-white/10 transition-all duration-150 flex items-center justify-center"
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full hover:bg-white/10 transition-colors duration-150 flex items-center justify-center"
                 onClick={() => { setSearchQuery(''); setAiDoctors([]); }}
                 aria-label="Clear search"
               >
-                <X className="h-3.5 w-3.5 text-slate-400" />
+                <X className="h-3.5 w-3.5 text-[#a3a9b8]" />
               </button>
             )}
           </div>
@@ -144,7 +144,7 @@ export function DoctorDirectory() {
             <button
               onClick={handleAiSearch}
               disabled={isLoading}
-              className="cta-btn-primary py-2.5 px-4 text-sm shimmer-btn disabled:opacity-60 disabled:cursor-not-allowed"
+              className="cta-btn-primary py-2.5 px-4 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Sparkles className="w-3.5 h-3.5" /> Search</>}
             </button>

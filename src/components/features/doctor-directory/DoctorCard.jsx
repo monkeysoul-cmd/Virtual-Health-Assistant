@@ -15,8 +15,8 @@ export function DoctorCard({ doctor, index = 0, onClick }) {
   return (
     <div
       onClick={onClick}
-      style={{ animationDelay: `${index * 55}ms` }}
-      className="doctor-card animate-tile-pop group"
+      style={{ animationDelay: `${Math.min(index, 5) * 45}ms` }}
+      className="doctor-card animate-fade-in-up group"
     >
       {/* Top section */}
       <div className="flex items-start gap-3.5 mb-4">
@@ -30,17 +30,17 @@ export function DoctorCard({ doctor, index = 0, onClick }) {
               }
             </div>
           </div>
-          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#11141c]" />
         </div>
 
         {/* Name + rating */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-1.5">
-            <h3 className="font-headline font-bold text-base text-white leading-snug">
+            <h3 className="font-headline font-semibold text-base text-[#eef0f5] leading-snug">
               {doctor.name}
             </h3>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Available
             </span>
           </div>

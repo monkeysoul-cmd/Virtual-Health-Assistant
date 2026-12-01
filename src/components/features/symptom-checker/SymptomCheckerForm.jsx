@@ -43,15 +43,15 @@ function LikelihoodBar({ value, color = 'emerald' }) {
     return () => clearTimeout(t);
   }, [value]);
   const colorMap = {
-    emerald: 'from-emerald-500 to-teal-400',
-    amber:   'from-amber-500 to-yellow-400',
-    rose:    'from-rose-500 to-red-400',
+    emerald: 'bg-emerald-500',
+    amber:   'bg-amber-500',
+    rose:    'bg-rose-500',
   };
   return (
     <div className="likelihood-bar-track w-full mt-1.5">
       <div
-        className={`likelihood-bar-fill bg-gradient-to-r ${colorMap[color]}`}
-        style={{ width: `${width}%`, transition: 'width 0.9s cubic-bezier(0.16, 1, 0.3, 1)' }}
+        className={`likelihood-bar-fill ${colorMap[color]}`}
+        style={{ width: `${width}%`, transition: 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
     </div>
   );
@@ -64,7 +64,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="cta-btn-primary shimmer-btn disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
+      className="cta-btn-primary disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
     >
       {pending ? (
         <><Loader2 className="animate-spin w-4 h-4" />Analysing…</>
