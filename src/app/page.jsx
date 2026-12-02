@@ -1,5 +1,4 @@
 import { BackgroundMesh } from '@/components/layout/BackgroundMesh';
-import { FloatingSideGutter } from '@/components/layout/FloatingSideGutter';
 import { HeroSection } from '@/components/layout/HeroSection';
 import { Footer } from '@/components/layout/Footer';
 import { SymptomCheckerForm } from '@/components/features/symptom-checker';
@@ -8,11 +7,8 @@ import { DoctorDirectory } from '@/components/features/doctor-directory';
 export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-start overflow-hidden bg-[#0b0d14]">
-      {/* Dynamic ambient background mesh & glowing orbs */}
+      {/* Quiet dark background surface */}
       <BackgroundMesh />
-
-      {/* Floating clinical equipment icons in side gutters */}
-      <FloatingSideGutter />
 
       {/* Hero section */}
       <HeroSection />
@@ -24,7 +20,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Glowing divider */}
+      {/* Section divider */}
       <div className="w-full max-w-5xl mx-auto px-4 z-10">
         <div className="glow-divider" />
       </div>

@@ -11,7 +11,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
-  Loader2, AlertCircle, Sparkles, Stethoscope, FileText, User,
+  Loader2, AlertCircle, ClipboardCheck, Stethoscope, FileText, User,
   PlusCircle, X, Award, MapPin, Phone, Calendar, ChevronDown, ChevronUp,
   Activity, TrendingUp, Star,
 } from 'lucide-react';
@@ -44,8 +44,8 @@ function LikelihoodBar({ value, color = 'emerald' }) {
   }, [value]);
   const colorMap = {
     emerald: 'bg-emerald-500',
-    amber:   'bg-amber-500',
-    rose:    'bg-rose-500',
+    amber: 'bg-amber-500',
+    rose: 'bg-rose-500',
   };
   return (
     <div className="likelihood-bar-track w-full mt-1.5">
@@ -69,7 +69,7 @@ function SubmitButton() {
       {pending ? (
         <><Loader2 className="animate-spin w-4 h-4" />Analysing…</>
       ) : (
-        <><Sparkles className="w-4 h-4" />Assess Symptoms</>
+        <><ClipboardCheck className="w-4 h-4" strokeWidth={1.5} />Assess Symptoms</>
       )}
     </button>
   );
@@ -78,14 +78,14 @@ function SubmitButton() {
 const initialState = { potentialConditions: [], error: null };
 
 export function SymptomCheckerForm() {
-  const [state, formAction]                           = useActionStateHook(getHealthAssessment, initialState);
-  const [symptoms, setSymptoms]                       = useState('');
+  const [state, formAction] = useActionStateHook(getHealthAssessment, initialState);
+  const [symptoms, setSymptoms] = useState('');
   const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState(null);
-  const [doctorState, setDoctorState]                 = useState('idle');
-  const [lastActionDetail, setLastActionDetail]       = useState('');
-  const [assessmentResult, setAssessmentResult]       = useState(initialState);
-  const [apiKey, setApiKey]                           = useState('');
-  const [doctorName, setDoctorName]                   = useState('Dr. Amit Patel');
+  const [doctorState, setDoctorState] = useState('idle');
+  const [lastActionDetail, setLastActionDetail] = useState('');
+  const [assessmentResult, setAssessmentResult] = useState(initialState);
+  const [apiKey, setApiKey] = useState('');
+  const [doctorName, setDoctorName] = useState('Dr. Amit Patel');
   const [expandedOtherConditions, setExpandedOtherConditions] = useState({});
   const { toast } = useToast();
   const resultsRef = useRef(null);
@@ -145,7 +145,7 @@ export function SymptomCheckerForm() {
   };
 
   const mostProbableCondition = assessmentResult.potentialConditions?.[0];
-  const otherConditions        = assessmentResult.potentialConditions?.slice(1);
+  const otherConditions = assessmentResult.potentialConditions?.slice(1);
   const getRecommendedDoctor = (conditionObj) => {
     if (!conditionObj?.condition) return null;
     const condKey = conditionObj.condition.toLowerCase().trim();
@@ -179,7 +179,7 @@ export function SymptomCheckerForm() {
             <div>
               <h2 className="font-headline font-semibold text-2xl text-[#eef0f5]">Symptom Checker</h2>
               <p className="text-[#a3a9b8] text-sm mt-1">
-                Describe your symptoms or select from the quick-add options below.
+                Describe your symptoms or select from the quick-add options below
               </p>
             </div>
           </div>
@@ -283,7 +283,7 @@ export function SymptomCheckerForm() {
               </div>
               <div>
                 <h2 className="font-headline font-semibold text-2xl text-[#eef0f5]">Assessment Results</h2>
-                <p className="text-[#a3a9b8] text-sm mt-0.5">Based on your reported symptoms — not a medical diagnosis.</p>
+                <p className="text-[#a3a9b8] text-sm mt-0.5">Based on your reported symptoms — not a medical diagnosis</p>
               </div>
             </div>
 
@@ -294,7 +294,7 @@ export function SymptomCheckerForm() {
                   {/* Top row */}
                   <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                      <ClipboardCheck className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
                       <h3 className="text-lg font-semibold text-emerald-400 font-headline">Top Recommendation</h3>
                     </div>
                     <div className="inline-flex items-center gap-1.5 bg-emerald-500 text-emerald-950 px-3 py-1 rounded-lg font-semibold text-sm tabular-nums">
@@ -347,7 +347,7 @@ export function SymptomCheckerForm() {
                 <div className="space-y-3">
                   {otherConditions.map((item, index) => {
                     const isExpanded = !!expandedOtherConditions[index];
-                    const barColor   = item.likelihood >= 50 ? 'amber' : 'rose';
+                    const barColor = item.likelihood >= 50 ? 'amber' : 'rose';
                     return (
                       <div
                         key={index}

@@ -64,24 +64,24 @@ export function DoctorCard({ doctor, index = 0, onClick }) {
           </div>
           <span className="truncate">{doctor.area}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
-          <div className="w-6 h-6 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
-            <Phone className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center gap-2.5 text-sm text-[#a3a9b8] group-hover:text-[#eef0f5] transition-colors">
+              <div className="w-6 h-6 rounded-md bg-emerald-500/10 flex items-center justify-center shrink-0">
+                <Phone className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+              </div>
+              <span className="truncate tabular-nums">{doctor.contact}</span>
+            </div>
           </div>
-          <span className="truncate">{doctor.contact}</span>
-        </div>
-      </div>
 
-      {/* Book Appointment CTA */}
-      <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150">
-        <span className="text-xs text-[#7a8296] font-medium">Tap to book</span>
-        <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-3 py-1.5 rounded-lg transition-colors duration-150">
-          <Calendar className="w-3 h-3" />
-          Book Appointment
-        </div>
-      </div>
-    </div>
-  );
+          {/* Book Appointment CTA */}
+            <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
+              <span className="text-xs text-[#7a8296]">Consultation available</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 group-hover:text-emerald-300 transition-colors">
+                <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
+                Book →
+              </span>
+            </div>
+          </div>
+          );
 }
 
-export default DoctorCard;
+          export default DoctorCard;
