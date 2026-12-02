@@ -6,28 +6,25 @@ import { HeartPulse } from 'lucide-react';
  */
 export function HeroSection() {
   return (
-    <section className="relative w-full pt-16 pb-10 px-4 z-10 text-center">
-      {/* Hero icon */}
-      <div className="relative flex items-center justify-center mb-6 animate-fade-in-up">
-        <div className="bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/20">
-          <HeartPulse className="w-9 h-9 text-emerald-400" strokeWidth={1.5} />
-        </div>
-      </div>
+          <header className="relative w-full max-w-5xl mx-auto pt-12 pb-8 px-4 z-10">
+            <div className="flex items-center gap-3 mb-4 animate-fade-in-up">
+              <div className="bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
+                <HeartPulse className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+              </div>
+              <span className="text-sm font-medium text-[#a3a9b8]">
+                Symptom Triage & Specialist Directory
+              </span>
+            </div>
 
-      {/* Headline */}
-      <div className="animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-        <h1 className="font-headline font-semibold tracking-tight text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.06] max-w-4xl mx-auto text-[#eef0f5]">
-          Virtual Health Assistant
-        </h1>
-      </div>
+            <h1 className="font-headline font-semibold tracking-tight text-3xl sm:text-4xl md:text-5xl leading-[1.08] text-[#eef0f5] animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+              Virtual Health Assistant
+            </h1>
 
-      {/* Subtitle */}
-      <p className="mt-4 text-[#a3a9b8] text-base md:text-lg max-w-xl mx-auto leading-relaxed font-normal animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-        AI-powered symptom analysis, personalised recovery plans,
-        and an intelligent doctor directory — all in one place.
-      </p>
-    </section>
-  );
+              <p className="mt-3 text-[#a3a9b8] text-base md:text-lg max-w-2xl leading-relaxed font-normal animate-fade-in-up" style={{ animationDelay: '120ms' }}>
+                Check everyday symptoms, review suggested care guidance, and book an appointment with a nearby specialist
+              </p>
+          </header>
+          );
 }
 
-export default HeroSection;
+          export default HeroSection;
