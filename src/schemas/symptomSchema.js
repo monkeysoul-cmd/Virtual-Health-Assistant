@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const symptomInputSchema = z
   .string()
+  .trim()
   .min(3, { message: 'Please describe your symptoms in more detail (at least 3 characters).' })
   .max(1000, { message: 'Symptom description cannot exceed 1000 characters.' });
 

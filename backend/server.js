@@ -12,31 +12,45 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const apiRoutes = require('./routes');
 
 const app = express();
+app.disable('x-powered-by');
 
-// Security & Parsing Middleware
+// HTTP Security Headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+  if (req.path.startsWith('/api')) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  next();
+});
+
+// CORS Configuration (never combine wildcard origin with credentials: true)
+const allowWildcardCors = config.cors.origin.includes('*');
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, Postman)
+    // Allow requests with no origin (like server-to-server, curl, or test runner)
     if (!origin) return callback(null, true);
-    
-    // In development or if wildcard is enabled, allow all origins
-    if (config.env === 'development' || config.cors.origin.includes('*')) {
+
+    if (config.env === 'development' || config.cors.origin.includes(origin)) {
       return callback(null, true);
     }
 
-    if (config.cors.origin.includes(origin)) {
+    if (allowWildcardCors) {
       return callback(null, true);
     }
 
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
+    return callback(null, false);
   },
-  credentials: true,
+  credentials: !allowWildcardCors,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-gemini-api-key']
 }));
 
-app.use(express.json({ limit: '2mb' }));
-app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Request Logging
 app.use(logger);

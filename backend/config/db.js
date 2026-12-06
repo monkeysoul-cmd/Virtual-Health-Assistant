@@ -5,11 +5,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const config = require('./index');
 
 class JsonDatabase {
   constructor(storageDir) {
-    this.storageDir = storageDir;
+    this.storageDir = path.resolve(storageDir);
     this.ensureDirectoryExists();
   }
 
@@ -20,7 +21,14 @@ class JsonDatabase {
   }
 
   getFilePath(collectionName) {
-    return path.join(this.storageDir, `${collectionName}.json`);
+    if (typeof collectionName !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(collectionName)) {
+      throw new Error('Invalid collection name.');
+    }
+    const resolved = path.resolve(this.storageDir, `${collectionName}.json`);
+    if (!resolved.startsWith(this.storageDir + path.sep)) {
+      throw new Error('Invalid collection path.');
+    }
+    return resolved;
   }
 
   /**
@@ -106,7 +114,7 @@ class JsonDatabase {
   insert(collectionName, doc) {
     const items = this.readCollection(collectionName);
     const newDoc = {
-      id: doc.id || `doc_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+      id: doc.id || `doc_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...doc
