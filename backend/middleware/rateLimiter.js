@@ -5,19 +5,24 @@
 
 const config = require('../config');
 
+const MAX_TRACKED_CLIENTS = 10000;
 const clients = new Map();
 
 function rateLimiter(req, res, next) {
   // Bypass rate limiting in testing mode if needed
   if (process.env.NODE_ENV === 'test') return next();
 
-  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
   const now = Date.now();
   const windowMs = config.rateLimit.windowMs;
   const maxRequests = config.rateLimit.maxRequests;
 
   let record = clients.get(ip);
   if (!record) {
+    if (clients.size >= MAX_TRACKED_CLIENTS) {
+      const oldestKey = clients.keys().next().value;
+      if (oldestKey !== undefined) clients.delete(oldestKey);
+    }
     record = { timestamps: [] };
     clients.set(ip, record);
   }
@@ -26,7 +31,7 @@ function rateLimiter(req, res, next) {
   record.timestamps = record.timestamps.filter(ts => now - ts < windowMs);
 
   if (record.timestamps.length >= maxRequests) {
-    const retryAfterSeconds = Math.ceil((record.timestamps[0] + windowMs - now) / 1000);
+    const retryAfterSeconds = Math.max(1, Math.ceil((record.timestamps[0] + windowMs - now) / 1000));
     res.setHeader('Retry-After', retryAfterSeconds);
     return res.status(429).json({
       success: false,
@@ -40,8 +45,8 @@ function rateLimiter(req, res, next) {
   next();
 }
 
-// Clean up stale client entries every 5 minutes
-setInterval(() => {
+// Clean up stale client entries every 5 minutes without keeping the event loop alive
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   const windowMs = config.rateLimit.windowMs;
   for (const [ip, record] of clients.entries()) {
@@ -51,5 +56,6 @@ setInterval(() => {
     }
   }
 }, 5 * 60 * 1000);
+if (cleanupTimer.unref) cleanupTimer.unref();
 
 module.exports = rateLimiter;

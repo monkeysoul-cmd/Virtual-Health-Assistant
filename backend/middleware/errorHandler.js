@@ -3,28 +3,42 @@
  * Ensures standardized JSON response contracts across all backend routes.
  */
 
+function redactSecrets(text) {
+  if (typeof text !== 'string') return '';
+  return text
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_API_KEY]')
+    .replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]');
+}
+
 function notFoundHandler(req, res, next) {
   res.status(404).json({
     success: false,
-    error: `Resource not found: ${req.method} ${req.originalUrl}`,
+    error: `Resource not found: ${req.method} ${req.path}`,
     code: 'NOT_FOUND',
     timestamp: new Date().toISOString()
   });
 }
 
 function errorHandler(err, req, res, next) {
-  console.error(`[Error] Unhandled exception on ${req.method} ${req.originalUrl}:`, err.stack || err.message);
+  const safeLog = redactSecrets(err.stack || err.message || 'Unknown error');
+  console.error(`[Error] Unhandled exception on ${req.method} ${req.path}:`, safeLog);
 
-  const statusCode = err.status || err.statusCode || 500;
+  const rawStatus = Number(err.status || err.statusCode || 500);
+  const statusCode = rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
+  const isClientError = statusCode < 500;
+  const isDev = process.env.NODE_ENV === 'development';
+
   const response = {
     success: false,
-    error: err.message || 'An unexpected internal server error occurred.',
-    code: err.code || 'INTERNAL_SERVER_ERROR',
+    error: (isClientError || isDev)
+      ? (redactSecrets(err.message) || 'Request failed.')
+      : 'An unexpected internal server error occurred.',
+    code: err.code || (isClientError ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR'),
     timestamp: new Date().toISOString()
   };
 
-  if (process.env.NODE_ENV === 'development') {
-    response.stack = err.stack;
+  if (isDev && err.stack) {
+    response.stack = redactSecrets(err.stack);
   }
 
   res.status(statusCode).json(response);

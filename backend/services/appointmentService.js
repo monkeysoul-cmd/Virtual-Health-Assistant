@@ -3,18 +3,19 @@
  * Handles slot validation, booking persistence, and cancellation.
  */
 
+const crypto = require('crypto');
 const db = require('../config/db');
 const doctorService = require('./doctorService');
 
 class AppointmentService {
   /**
-   * Generates a unique, human-readable appointment confirmation code
+   * Generates a unique, unpredictable appointment confirmation code
    */
   generateBookingReference() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 6; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
+      code += chars.charAt(crypto.randomInt(0, chars.length));
     }
     return `VHA-${code}`;
   }

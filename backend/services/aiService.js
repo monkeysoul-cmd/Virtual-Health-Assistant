@@ -19,10 +19,20 @@ class AiService {
    * @returns {string}
    */
   resolveApiKey(providedApiKey) {
-    if (providedApiKey && typeof providedApiKey === 'string' && providedApiKey.trim().length > 10) {
-      return providedApiKey.trim();
+    if (typeof providedApiKey === 'string') {
+      const trimmed = providedApiKey.trim();
+      if (trimmed.length > 10 && trimmed.length <= 256 && !/[\s\r\n]/.test(trimmed)) {
+        return trimmed;
+      }
     }
     return this.defaultApiKey;
+  }
+
+  sanitizeModelName(model) {
+    if (typeof model === 'string' && /^[a-zA-Z0-9._-]+$/.test(model)) {
+      return model;
+    }
+    return this.defaultModel;
   }
 
   /**
@@ -51,7 +61,8 @@ class AiService {
       throw new Error('MISSING_API_KEY: No Gemini API key provided or configured.');
     }
 
-    const endpoint = `${this.baseUrl}/${model}:generateContent?key=${key}`;
+    const safeModel = this.sanitizeModelName(model);
+    const endpoint = `${this.baseUrl}/${safeModel}:generateContent`;
 
     const body = {
       contents: [
@@ -80,7 +91,8 @@ class AiService {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key
         },
         body: JSON.stringify(body),
         signal: controller.signal

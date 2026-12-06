@@ -149,7 +149,9 @@ export function SymptomCheckerForm() {
   const getRecommendedDoctor = (conditionObj) => {
     if (!conditionObj?.condition) return null;
     const condKey = conditionObj.condition.toLowerCase().trim();
-    let specialty = conditionToSpecialty[condKey];
+    let specialty = Object.hasOwn(conditionToSpecialty, condKey)
+      ? conditionToSpecialty[condKey]
+      : undefined;
     if (!specialty) {
       const match = Object.entries(conditionToSpecialty).find(([c]) =>
         condKey.includes(c) || c.includes(condKey)
