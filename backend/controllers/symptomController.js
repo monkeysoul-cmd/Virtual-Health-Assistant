@@ -48,8 +48,15 @@ function getConditions(req, res, next) {
 
 function getTestsForCondition(req, res, next) {
   try {
-    const { condition } = req.params;
-    const tests = symptomService.getTestsForCondition(condition);
+    const rawCondition = typeof req.params.condition === 'string' ? req.params.condition.trim() : '';
+    if (!rawCondition || rawCondition.length > 100) {
+      return res.status(400).json({
+        success: false,
+        error: 'Condition parameter must be between 1 and 100 characters.',
+        code: 'INVALID_CONDITION'
+      });
+    }
+    const tests = symptomService.getTestsForCondition(rawCondition);
     res.json({
       success: true,
       data: tests

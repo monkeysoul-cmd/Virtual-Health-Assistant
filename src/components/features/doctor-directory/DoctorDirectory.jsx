@@ -88,10 +88,11 @@ export function DoctorDirectory() {
               <button
                 type="button"
                 onClick={() => { setIsAiMode(false); setSearchQuery(''); setAiDoctors([]); }}
-                      ? 'bg-emerald-500 text-emerald-950 font-semibold'
-                      : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04]'
-                    }`}
-          >
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 btn-press ${!isAiMode
+                    ? 'bg-emerald-500 text-emerald-950 font-semibold'
+                    : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04]'
+                  }`}
+              >
             <UserCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
             Local Directory
           </button>
