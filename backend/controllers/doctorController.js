@@ -7,13 +7,15 @@ const doctorService = require('../services/doctorService');
 function getDoctors(req, res, next) {
   try {
     const { specialty, area, city, limit, offset } = req.query;
-    const parsedLimit = limit ? parseInt(limit, 10) : 50;
-    const parsedOffset = offset ? parseInt(offset, 10) : 0;
+    const rawLimit = parseInt(limit, 10);
+    const rawOffset = parseInt(offset, 10);
+    const parsedLimit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 50;
+    const parsedOffset = Number.isFinite(rawOffset) ? Math.max(0, rawOffset) : 0;
 
     const doctorsList = doctorService.getAllDoctors({
-      specialty,
-      area,
-      city,
+      specialty: typeof specialty === 'string' ? specialty.slice(0, 100) : undefined,
+      area: typeof area === 'string' ? area.slice(0, 100) : undefined,
+      city: typeof city === 'string' ? city.slice(0, 100) : undefined,
       limit: parsedLimit,
       offset: parsedOffset
     });
@@ -89,7 +91,15 @@ function getDoctorSlots(req, res, next) {
     const { id } = req.params;
     const { date } = req.query;
 
-    const targetDate = date || new Date().toISOString().split('T')[0];
+    if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim()))) {
+      return res.status(400).json({
+        success: false,
+        error: 'Date must be formatted as YYYY-MM-DD.',
+        code: 'INVALID_DATE'
+      });
+    }
+
+    const targetDate = date ? date.trim() : new Date().toISOString().split('T')[0];
     const availability = doctorService.getDoctorSlots(id, targetDate);
 
     res.json({
