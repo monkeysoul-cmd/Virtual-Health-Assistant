@@ -13,6 +13,9 @@ const apiRoutes = require('./routes');
 
 const app = express();
 app.disable('x-powered-by');
+if (config.trustProxy !== false) {
+  app.set('trust proxy', config.trustProxy);
+}
 
 // HTTP Security Headers
 app.use((req, res, next) => {
@@ -27,14 +30,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// CORS Configuration (never combine wildcard origin with credentials: true)
+// CORS Configuration (restrict even in development to local loopback or explicit allowlist)
 const allowWildcardCors = config.cors.origin.includes('*');
+const isLocalDevOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (like server-to-server, curl, or test runner)
     if (!origin) return callback(null, true);
 
-    if (config.env === 'development' || config.cors.origin.includes(origin)) {
+    if (config.cors.origin.includes(origin) || (config.env === 'development' && isLocalDevOrigin(origin))) {
       return callback(null, true);
     }
 

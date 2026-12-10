@@ -17,13 +17,37 @@ function bookAppointment(req, res, next) {
   }
 }
 
-const BOOKING_ID_REGEX = /^VHA-[A-Z0-9]{6}$/;
+const BOOKING_ID_REGEX = /^VHA-[A-Z0-9]{6,24}$/;
+
+function getSingleQueryString(value) {
+  if (value === undefined) return { valid: true, value: '' };
+  if (typeof value !== 'string') return { valid: false, value: '' };
+  return { valid: true, value: value.trim() };
+}
 
 function getAppointments(req, res, next) {
   try {
-    const { patientPhone, doctorId, status, date } = req.query;
+    const phoneParam = getSingleQueryString(req.query.patientPhone);
+    const doctorParam = getSingleQueryString(req.query.doctorId);
+    const statusParam = getSingleQueryString(req.query.status);
+    const dateParam = getSingleQueryString(req.query.date);
+    const bookingIdParam = getSingleQueryString(req.query.bookingId);
 
-    if (!patientPhone && !doctorId) {
+    if (!phoneParam.valid || !doctorParam.valid || !statusParam.valid || !dateParam.valid || !bookingIdParam.valid) {
+      return res.status(400).json({
+        success: false,
+        error: 'Duplicate or invalid query parameters are not permitted.',
+        code: 'INVALID_QUERY_PARAM'
+      });
+    }
+
+    const cleanPhone = phoneParam.value;
+    const cleanDoctorId = doctorParam.value;
+    const cleanStatus = statusParam.value || undefined;
+    const cleanDate = dateParam.value || undefined;
+    const cleanBookingId = bookingIdParam.value ? bookingIdParam.value.toUpperCase() : '';
+
+    if (!cleanPhone && !cleanDoctorId) {
       return res.status(400).json({
         success: false,
         error: 'A filter parameter (patientPhone or doctorId) is required.',
@@ -31,22 +55,51 @@ function getAppointments(req, res, next) {
       });
     }
 
+    // Require matching booking reference when requesting full patient PII by phone
+    if (cleanPhone) {
+      if (!BOOKING_ID_REGEX.test(cleanBookingId)) {
+        return res.status(403).json({
+          success: false,
+          error: 'A valid bookingId confirmation reference is required alongside patientPhone.',
+          code: 'OWNERSHIP_VERIFICATION_REQUIRED'
+        });
+      }
+
+      const list = appointmentService
+        .getAppointments({
+          patientPhone: cleanPhone,
+          doctorId: cleanDoctorId || undefined,
+          status: cleanStatus,
+          date: cleanDate
+        })
+        .filter(a => a.id === cleanBookingId);
+
+      return res.json({
+        success: true,
+        data: list,
+        count: list.length
+      });
+    }
+
+    // Public doctor slot occupancy query: return strict non-PII allowlist only
     const list = appointmentService.getAppointments({
-      patientPhone: typeof patientPhone === 'string' ? patientPhone.trim() : undefined,
-      doctorId: typeof doctorId === 'string' ? doctorId.trim() : undefined,
-      status: typeof status === 'string' ? status.trim() : undefined,
-      date: typeof date === 'string' ? date.trim() : undefined
+      doctorId: cleanDoctorId,
+      status: cleanStatus,
+      date: cleanDate
     });
 
-    // Redact patient PII when querying by doctorId without patientPhone
-    const safeList = patientPhone
-      ? list
-      : list.map(({ patientPhone: _p, patientEmail: _e, symptoms: _s, notes: _n, ...publicSlot }) => publicSlot);
+    const publicSlots = list.map(a => ({
+      doctorId: a.doctorId,
+      doctorName: a.doctorName,
+      date: a.date,
+      timeSlot: a.timeSlot,
+      status: a.status
+    }));
 
     res.json({
       success: true,
-      data: safeList,
-      count: safeList.length
+      data: publicSlots,
+      count: publicSlots.length
     });
   } catch (err) {
     next(err);

@@ -33,7 +33,7 @@ export function DoctorDirectory() {
       if (savedKey) setApiKey(savedKey);
       const handleStorageUpdate = () => {
         const updatedKey = localStorage.getItem('vha_gemini_key');
-        if (updatedKey !== null) setApiKey(updatedKey);
+        setApiKey(updatedKey || '');
       };
       window.addEventListener('vha_storage_update', handleStorageUpdate);
       return () => window.removeEventListener('vha_storage_update', handleStorageUpdate);
@@ -52,7 +52,7 @@ export function DoctorDirectory() {
       toast({ variant: 'destructive', title: 'AI Search Failed', description: result.error });
     } else if (result.doctors) {
       const doctorsWithIcons = result.doctors.map((doc, idx) => ({
-        id: `ai-${idx}`, ...doc, icon: Stethoscope,
+        ...doc, id: `ai-${idx}`, icon: Stethoscope,
       }));
       setAiDoctors(doctorsWithIcons);
       toast({

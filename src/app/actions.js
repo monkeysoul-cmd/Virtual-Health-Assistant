@@ -1,9 +1,10 @@
 'use server';
 
 import { symptomCheckerAssessment } from '@/ai/flows/symptom-checker-assessment';
-import { getGenkitInstance } from '@/ai/genkit.js';
+import { getGenkitInstance, isValidUserApiKey } from '@/ai/genkit.js';
 import { appointmentService } from '@/services/appointmentService';
 import { doctorService } from '@/services/doctorService';
+import { checkActionRateLimit } from '@/lib/actionRateLimit';
 import { symptomInputSchema } from '@/schemas/symptomSchema';
 import { doctorListSchema } from '@/schemas/doctorSchema';
 
@@ -11,9 +12,22 @@ import { doctorListSchema } from '@/schemas/doctorSchema';
  * Server Action: Evaluate clinical symptoms and produce diagnoses and care plan
  */
 export async function getHealthAssessment(prevState, formData) {
+  const limitCheck = await checkActionRateLimit('ai-symptom-assess', { maxRequests: 20 });
+  if (!limitCheck.allowed) {
+    return {
+      error: `Too many requests. Please wait ${limitCheck.retryAfterSeconds}s before trying again.`,
+    };
+  }
+
   const symptoms = formData instanceof FormData ? formData.get('symptoms') : formData?.symptoms;
   const rawApiKey = formData instanceof FormData ? formData.get('apiKey') : formData?.apiKey;
-  const apiKey = typeof rawApiKey === 'string' && rawApiKey.trim().length <= 256 ? rawApiKey.trim() : '';
+  const apiKey = typeof rawApiKey === 'string' ? rawApiKey.trim() : '';
+
+  if (apiKey && !isValidUserApiKey(apiKey)) {
+    return {
+      error: 'The provided Gemini API key format is invalid.',
+    };
+  }
 
   const validatedSymptoms = symptomInputSchema.safeParse(symptoms);
   if (!validatedSymptoms.success) {
@@ -40,16 +54,26 @@ export async function getHealthAssessment(prevState, formData) {
  * Server Action: Search local doctors in a specific geographic area using AI with local database fallback
  */
 export async function getDoctorsInArea(area, apiKey) {
+  const limitCheck = await checkActionRateLimit('ai-doctor-search', { maxRequests: 25 });
+  if (!limitCheck.allowed) {
+    return {
+      error: `Too many requests. Please wait ${limitCheck.retryAfterSeconds}s before searching again.`,
+    };
+  }
+
   if (typeof area !== 'string') {
     return { error: 'Please enter a valid search query.' };
   }
 
-  const sanitizedArea = area.replace(/[\r\n\t\x00-\x1F\x7F]+/g, ' ').trim();
+  const sanitizedArea = area.replace(/[\r\n\t\x00-\x1F\x7F<>]+/g, ' ').trim();
   if (sanitizedArea.length < 3 || sanitizedArea.length > 120) {
     return { error: 'Please enter a search query between 3 and 120 characters.' };
   }
 
-  const cleanApiKey = typeof apiKey === 'string' && apiKey.trim().length <= 256 ? apiKey.trim() : '';
+  const cleanApiKey = typeof apiKey === 'string' ? apiKey.trim() : '';
+  if (cleanApiKey && !isValidUserApiKey(cleanApiKey)) {
+    return { error: 'The provided Gemini API key format is invalid.' };
+  }
 
   try {
     const ai = getGenkitInstance(cleanApiKey);
@@ -82,12 +106,20 @@ Return the result matching the schema.`,
  * Server Action: Book a specialist appointment via appointmentService
  */
 export async function bookAppointmentAction(data) {
-  try {
-    return await appointmentService.bookAppointment(data);
-  } catch (err) {
+  const limitCheck = await checkActionRateLimit('book-appointment', { maxRequests: 30 });
+  if (!limitCheck.allowed) {
     return {
       success: false,
-      error: err.message || 'Could not schedule appointment.',
+      error: `Too many booking attempts. Please wait ${limitCheck.retryAfterSeconds}s before trying again.`,
+    };
+  }
+
+  try {
+    return await appointmentService.bookAppointment(data);
+  } catch {
+    return {
+      success: false,
+      error: 'Could not schedule appointment.',
     };
   }
 }

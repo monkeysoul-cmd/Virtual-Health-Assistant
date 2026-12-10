@@ -6,19 +6,23 @@ export const ai = genkit({
   model: 'googleai/gemini-2.5-flash',
 });
 
-function sanitizeApiKey(apiKey) {
-  if (typeof apiKey !== 'string') return '';
+export function isValidUserApiKey(apiKey) {
+  if (typeof apiKey !== 'string') return false;
   const trimmed = apiKey.trim();
-  if (trimmed.length < 10 || trimmed.length > 256 || /[\s\r\n]/.test(trimmed)) {
-    return '';
-  }
-  return trimmed;
+  return trimmed.length >= 10 && trimmed.length <= 256 && !/[\x00-\x1F\x7F\s]/.test(trimmed);
+}
+
+function sanitizeApiKey(apiKey) {
+  return isValidUserApiKey(apiKey) ? apiKey.trim() : '';
 }
 
 export function getGenkitInstance(apiKey) {
   const cleanKey = sanitizeApiKey(apiKey);
+  if (!cleanKey) {
+    return ai;
+  }
   return genkit({
-    plugins: [googleAI(cleanKey ? { apiKey: cleanKey } : {})],
+    plugins: [googleAI({ apiKey: cleanKey })],
     model: 'googleai/gemini-2.5-flash',
   });
 }
