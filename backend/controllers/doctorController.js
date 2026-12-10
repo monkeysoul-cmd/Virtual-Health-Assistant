@@ -86,15 +86,24 @@ function getSpecialties(req, res, next) {
   }
 }
 
+function isValidCalendarDate(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return false;
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 function getDoctorSlots(req, res, next) {
   try {
     const { id } = req.params;
     const { date } = req.query;
 
-    if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim()))) {
+    if (date !== undefined && (typeof date !== 'string' || !isValidCalendarDate(date.trim()))) {
       return res.status(400).json({
         success: false,
-        error: 'Date must be formatted as YYYY-MM-DD.',
+        error: 'Date must be a valid YYYY-MM-DD calendar date.',
         code: 'INVALID_DATE'
       });
     }

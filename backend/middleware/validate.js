@@ -24,24 +24,96 @@ function validateSymptomInput(req, res, next) {
   next();
 }
 
-function validateAppointmentInput(req, res, next) {
-  const { doctorName, patientName, patientPhone, patientEmail, date, timeSlot, symptoms, notes } = req.body;
+const TIME_SLOT_REGEX = /^(0?[1-9]|1[0-2]):[0-5]\d\s(AM|PM)$/;
+const DOCTOR_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
+const ALLOWED_CHAT_ROLES = new Set(['user', 'assistant', 'model']);
 
-  if (!doctorName || typeof doctorName !== 'string' || doctorName.trim().length < 2 || doctorName.trim().length > 120) {
+function isValidCalendarDate(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return false;
+  }
+  const [yearStr, monthStr, dayStr] = dateStr.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+function getLocalTodayString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function validateAppointmentInput(req, res, next) {
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid request payload.',
+      code: 'INVALID_BODY'
+    });
+  }
+
+  const { doctorId, doctorName, doctorSpecialty, patientName, patientPhone, patientEmail, date, timeSlot, symptoms, notes } = req.body;
+
+  if (doctorId !== undefined && doctorId !== null && doctorId !== '') {
+    if (typeof doctorId !== 'string' && typeof doctorId !== 'number') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid doctor identifier.',
+        code: 'INVALID_DOCTOR_ID'
+      });
+    }
+    const cleanDoctorId = String(doctorId).trim();
+    if (!DOCTOR_ID_REGEX.test(cleanDoctorId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Doctor identifier must be 1 to 64 safe characters.',
+        code: 'INVALID_DOCTOR_ID'
+      });
+    }
+    req.body.doctorId = cleanDoctorId;
+  } else {
+    delete req.body.doctorId;
+  }
+
+  const cleanDoctorName = typeof doctorName === 'string' ? doctorName.trim() : '';
+  if (cleanDoctorName.length < 2 || cleanDoctorName.length > 120) {
     return res.status(400).json({
       success: false,
       error: 'Valid doctor name is required.',
       code: 'MISSING_DOCTOR_NAME'
     });
   }
+  req.body.doctorName = cleanDoctorName;
 
-  if (!patientName || typeof patientName !== 'string' || patientName.trim().length < 2 || patientName.trim().length > 100) {
+  if (doctorSpecialty !== undefined && doctorSpecialty !== null) {
+    if (typeof doctorSpecialty !== 'string' || doctorSpecialty.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid doctor specialty.',
+        code: 'INVALID_SPECIALTY'
+      });
+    }
+    req.body.doctorSpecialty = doctorSpecialty.trim();
+  }
+
+  const cleanPatientName = typeof patientName === 'string' ? patientName.trim() : '';
+  if (cleanPatientName.length < 2 || cleanPatientName.length > 100) {
     return res.status(400).json({
       success: false,
       error: 'Patient name must be between 2 and 100 characters.',
       code: 'INVALID_PATIENT_NAME'
     });
   }
+  req.body.patientName = cleanPatientName;
 
   const cleanPhone = typeof patientPhone === 'string' ? patientPhone.trim() : '';
   if (cleanPhone.length < 8 || cleanPhone.length > 25 || !/^[+\d\s()-]+$/.test(cleanPhone)) {
@@ -51,66 +123,70 @@ function validateAppointmentInput(req, res, next) {
       code: 'INVALID_PHONE'
     });
   }
+  req.body.patientPhone = cleanPhone;
 
   if (patientEmail !== undefined && patientEmail !== null && patientEmail !== '') {
-    if (typeof patientEmail !== 'string' || patientEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patientEmail.trim())) {
+    const cleanEmail = typeof patientEmail === 'string' ? patientEmail.trim() : '';
+    if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({
         success: false,
         error: 'Invalid email address format.',
         code: 'INVALID_EMAIL'
       });
     }
+    req.body.patientEmail = cleanEmail;
+  } else {
+    req.body.patientEmail = '';
   }
 
-  if (!date || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+  const cleanDate = typeof date === 'string' ? date.trim() : '';
+  if (!isValidCalendarDate(cleanDate)) {
     return res.status(400).json({
       success: false,
-      error: 'Appointment date must be formatted as YYYY-MM-DD.',
+      error: 'Appointment date must be a valid YYYY-MM-DD calendar date.',
       code: 'INVALID_DATE'
     });
   }
 
-  const appDate = new Date(date.trim());
-  if (isNaN(appDate.getTime())) {
-    return res.status(400).json({
-      success: false,
-      error: 'Invalid appointment date format.',
-      code: 'INVALID_DATE'
-    });
-  }
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (appDate < today) {
+  if (cleanDate < getLocalTodayString()) {
     return res.status(400).json({
       success: false,
       error: 'Appointment date cannot be in the past.',
       code: 'PAST_DATE'
     });
   }
+  req.body.date = cleanDate;
 
-  if (!timeSlot || typeof timeSlot !== 'string' || timeSlot.trim().length > 20) {
+  const cleanTimeSlot = typeof timeSlot === 'string' ? timeSlot.trim() : '';
+  if (cleanTimeSlot.length < 1 || cleanTimeSlot.length > 20 || !TIME_SLOT_REGEX.test(cleanTimeSlot)) {
     return res.status(400).json({
       success: false,
-      error: 'Time slot selection is required.',
+      error: 'Valid time slot selection is required (e.g., 10:00 AM).',
       code: 'MISSING_TIME_SLOT'
     });
   }
+  req.body.timeSlot = cleanTimeSlot;
 
-  if (symptoms && (typeof symptoms !== 'string' || symptoms.length > 1000)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Symptoms note cannot exceed 1000 characters.',
-      code: 'INVALID_SYMPTOMS'
-    });
+  if (symptoms !== undefined && symptoms !== null) {
+    if (typeof symptoms !== 'string' || symptoms.trim().length > 1000) {
+      return res.status(400).json({
+        success: false,
+        error: 'Symptoms note cannot exceed 1000 characters.',
+        code: 'INVALID_SYMPTOMS'
+      });
+    }
+    req.body.symptoms = symptoms.trim();
   }
 
-  if (notes && (typeof notes !== 'string' || notes.length > 500)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Notes cannot exceed 500 characters.',
-      code: 'INVALID_NOTES'
-    });
+  if (notes !== undefined && notes !== null) {
+    if (typeof notes !== 'string' || notes.trim().length > 500) {
+      return res.status(400).json({
+        success: false,
+        error: 'Notes cannot exceed 500 characters.',
+        code: 'INVALID_NOTES'
+      });
+    }
+    req.body.notes = notes.trim();
   }
 
   next();
@@ -165,7 +241,14 @@ function validateChatMessage(req, res, next) {
       });
     }
     for (const item of history) {
-      if (!item || typeof item !== 'object' || typeof item.content !== 'string' || item.content.length > 1000) {
+      if (
+        !item ||
+        typeof item !== 'object' ||
+        typeof item.role !== 'string' ||
+        !ALLOWED_CHAT_ROLES.has(item.role) ||
+        typeof item.content !== 'string' ||
+        item.content.length > 1000
+      ) {
         return res.status(400).json({
           success: false,
           error: 'Invalid conversation history item.',

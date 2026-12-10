@@ -3,9 +3,15 @@
  * Formats incoming API traffic with execution duration and status codes.
  */
 
+function sanitizeLogValue(value) {
+  return String(value ?? '').replace(/[\r\n\x00-\x1F\x7F]/g, '');
+}
+
 function logger(req, res, next) {
   const startTime = Date.now();
-  const { method, originalUrl, ip } = req;
+  const method = sanitizeLogValue(req.method);
+  const originalUrl = sanitizeLogValue(req.originalUrl);
+  const ip = sanitizeLogValue(req.ip);
 
   // Intercept the end of response to log outcome
   res.on('finish', () => {

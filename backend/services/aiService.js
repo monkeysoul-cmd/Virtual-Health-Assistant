@@ -29,7 +29,7 @@ class AiService {
   }
 
   sanitizeModelName(model) {
-    if (typeof model === 'string' && /^[a-zA-Z0-9._-]+$/.test(model)) {
+    if (typeof model === 'string' && !model.includes('..') && /^[a-zA-Z0-9._-]+$/.test(model)) {
       return model;
     }
     return this.defaultModel;

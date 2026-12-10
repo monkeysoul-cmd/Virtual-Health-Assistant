@@ -8,6 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 const config = require('./index');
 
+const MAX_COLLECTION_DOCS = parseInt(process.env.MAX_COLLECTION_DOCS || '5000', 10);
+
 class JsonDatabase {
   constructor(storageDir) {
     this.storageDir = path.resolve(storageDir);
@@ -32,77 +34,62 @@ class JsonDatabase {
   }
 
   /**
-   * Reads all documents in a collection
+   * Reads all documents in a collection (fails closed on read or parse corruption)
    * @param {string} collectionName
    * @returns {Array<any>}
    */
   readCollection(collectionName) {
     const filePath = this.getFilePath(collectionName);
-    try {
-      if (!fs.existsSync(filePath)) {
-        fs.writeFileSync(filePath, JSON.stringify([], null, 2), 'utf8');
-        return [];
-      }
-      const raw = fs.readFileSync(filePath, 'utf8');
-      return JSON.parse(raw || '[]');
-    } catch (err) {
-      console.error(`[DB] Error reading collection "${collectionName}":`, err.message);
+    if (!fs.existsSync(filePath)) {
+      fs.writeFileSync(filePath, JSON.stringify([], null, 2), 'utf8');
       return [];
     }
+
+    let parsed;
+    try {
+      const raw = fs.readFileSync(filePath, 'utf8');
+      parsed = JSON.parse(raw || '[]');
+    } catch (err) {
+      console.error(`[DB] Error reading collection "${collectionName}":`, err.message);
+      const dbErr = new Error(`Failed to read storage collection "${collectionName}".`);
+      dbErr.statusCode = 500;
+      dbErr.code = 'DATABASE_READ_ERROR';
+      throw dbErr;
+    }
+
+    if (!Array.isArray(parsed)) {
+      const dbErr = new Error(`Corrupted storage format in collection "${collectionName}".`);
+      dbErr.statusCode = 500;
+      dbErr.code = 'DATABASE_CORRUPT';
+      throw dbErr;
+    }
+
+    return parsed;
   }
 
   /**
-   * Writes all documents in a collection
+   * Atomically writes all documents in a collection using a unique temp file
    * @param {string} collectionName
    * @param {Array<any>} data
    * @returns {boolean}
    */
   writeCollection(collectionName, data) {
     const filePath = this.getFilePath(collectionName);
+    const tempPath = `${filePath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     try {
-      const tempPath = `${filePath}.tmp`;
+      this.ensureDirectoryExists();
       fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf8');
       fs.renameSync(tempPath, filePath);
       return true;
     } catch (err) {
       console.error(`[DB] Error writing collection "${collectionName}":`, err.message);
+      try {
+        if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      } catch {
+        // Ignore cleanup failure
+      }
       return false;
     }
-  }
-
-  /**
-   * Finds documents matching a predicate or filter object
-   * @param {string} collectionName
-   * @param {Function|object} query
-   * @returns {Array<any>}
-   */
-  find(collectionName, query = {}) {
-    const items = this.readCollection(collectionName);
-    if (typeof query === 'function') {
-      return items.filter(query);
-    }
-    return items.filter(item => {
-      return Object.keys(query).every(key => item[key] === query[key]);
-    });
-  }
-
-  /**
-   * Finds a single document by ID or filter
-   * @param {string} collectionName
-   * @param {string|Function|object} query
-   * @returns {any|null}
-   */
-  findOne(collectionName, query) {
-    const items = this.readCollection(collectionName);
-    if (typeof query === 'string') {
-      return items.find(item => item.id === query) || null;
-    }
-    if (typeof query === 'function') {
-      return items.find(query) || null;
-    }
-    return items.find(item => {
-      return Object.keys(query).every(key => item[key] === query[key]);
-    }) || null;
   }
 
   /**
@@ -112,7 +99,20 @@ class JsonDatabase {
    * @returns {object}
    */
   insert(collectionName, doc) {
-    const items = this.readCollection(collectionName);
+    let items = this.readCollection(collectionName);
+
+    if (items.length >= MAX_COLLECTION_DOCS) {
+      // Reclaim space from stale cancelled or past records before rejecting new writes
+      const cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      items = items.filter(item => !(item?.status === 'cancelled' && typeof item?.date === 'string' && item.date < cutoffDate));
+      if (items.length >= MAX_COLLECTION_DOCS) {
+        const capErr = new Error('Storage capacity limit reached. Please try again later.');
+        capErr.statusCode = 503;
+        capErr.code = 'STORAGE_CAPACITY_EXCEEDED';
+        throw capErr;
+      }
+    }
+
     const newDoc = {
       id: doc.id || `doc_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       createdAt: new Date().toISOString(),
@@ -120,7 +120,12 @@ class JsonDatabase {
       ...doc
     };
     items.push(newDoc);
-    this.writeCollection(collectionName, items);
+    if (!this.writeCollection(collectionName, items)) {
+      const writeErr = new Error(`Failed to persist record to "${collectionName}".`);
+      writeErr.statusCode = 500;
+      writeErr.code = 'DATABASE_WRITE_ERROR';
+      throw writeErr;
+    }
     return newDoc;
   }
 
@@ -135,13 +140,18 @@ class JsonDatabase {
     const items = this.readCollection(collectionName);
     const idx = items.findIndex(item => item.id === id);
     if (idx === -1) return null;
-    
+
     items[idx] = {
       ...items[idx],
       ...updates,
       updatedAt: new Date().toISOString()
     };
-    this.writeCollection(collectionName, items);
+    if (!this.writeCollection(collectionName, items)) {
+      const writeErr = new Error(`Failed to update record in "${collectionName}".`);
+      writeErr.statusCode = 500;
+      writeErr.code = 'DATABASE_WRITE_ERROR';
+      throw writeErr;
+    }
     return items[idx];
   }
 
@@ -156,7 +166,12 @@ class JsonDatabase {
     const initialLen = items.length;
     const filtered = items.filter(item => item.id !== id);
     if (filtered.length === initialLen) return false;
-    this.writeCollection(collectionName, filtered);
+    if (!this.writeCollection(collectionName, filtered)) {
+      const writeErr = new Error(`Failed to delete record from "${collectionName}".`);
+      writeErr.statusCode = 500;
+      writeErr.code = 'DATABASE_WRITE_ERROR';
+      throw writeErr;
+    }
     return true;
   }
 }

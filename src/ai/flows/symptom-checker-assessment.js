@@ -1,11 +1,9 @@
-'use server';
 /**
  * @fileOverview Implements the Genkit flow for the SymptomCheckerAssessment story.
- *
- * - symptomCheckerAssessment - A function that processes user-inputted symptoms and returns a list of potential health conditions with their likelihood.
+ * Server-side module imported by validated Server Actions; not exposed directly as a 'use server' action.
  */
 
-import { getGenkitInstance } from '@/ai/genkit.js';
+import { getGenkitInstance, isValidUserApiKey } from '@/ai/genkit.js';
 import { z } from 'genkit';
 import { commonConditions, precautions, fallbackPrescribedPlans, defaultPrescribedPlan } from '@/data';
 
@@ -123,9 +121,13 @@ function localFallbackAssessment(symptomsText) {
  */
 export async function symptomCheckerAssessment(input, apiKey) {
   const sanitizedSymptoms = String(input?.symptoms || '')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/g, ' ')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F<>]+/g, ' ')
     .trim()
     .slice(0, 1000);
+
+  if (typeof apiKey === 'string' && apiKey.trim().length > 0 && !isValidUserApiKey(apiKey)) {
+    throw new Error('INVALID_USER_API_KEY: Supplied API key format is invalid.');
+  }
 
   try {
     const ai = getGenkitInstance(apiKey);

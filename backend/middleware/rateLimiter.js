@@ -9,8 +9,8 @@ const MAX_TRACKED_CLIENTS = 10000;
 const clients = new Map();
 
 function rateLimiter(req, res, next) {
-  // Bypass rate limiting in testing mode if needed
-  if (process.env.NODE_ENV === 'test') return next();
+  // Bypass rate limiting in automated test mode unless explicitly testing rate limits
+  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT !== 'true') return next();
 
   const ip = req.ip || req.socket?.remoteAddress || 'unknown';
   const now = Date.now();
@@ -24,6 +24,10 @@ function rateLimiter(req, res, next) {
       if (oldestKey !== undefined) clients.delete(oldestKey);
     }
     record = { timestamps: [] };
+    clients.set(ip, record);
+  } else {
+    // Refresh LRU position on active client hit
+    clients.delete(ip);
     clients.set(ip, record);
   }
 

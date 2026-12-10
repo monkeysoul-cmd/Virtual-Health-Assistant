@@ -29,23 +29,32 @@ export const appointmentService = {
         timeoutMs: 4000,
       });
 
-      if (response && response.success && response.appointment) {
-        return { success: true, booking: response.appointment };
+      const booking = response?.data || response?.appointment;
+      if (response && response.success && booking) {
+        return { success: true, booking };
       }
     } catch (apiErr) {
-      // If backend API isn't responding (e.g. Next.js standalone dev), use co-located backend service fallback
-      try {
-        if (typeof window === 'undefined') {
-          // Dynamic require only executed on server-side
+      // Never bypass HTTP 400/403/404/409/429 backend rejections via server fallback
+      const isTransportFailure =
+        !(apiErr instanceof ApiError) ||
+        apiErr.status === 408 ||
+        apiErr.status >= 500;
+
+      if (isTransportFailure && typeof window === 'undefined') {
+        try {
+          // Dynamic require only executed on server-side when Express REST backend is unreachable
           const backendAppointmentService = require('../../backend/services/appointmentService');
           const booking = backendAppointmentService.bookAppointment(validation.data);
           return { success: true, booking };
+        } catch (fallbackErr) {
+          const isClientFault = fallbackErr?.statusCode >= 400 && fallbackErr?.statusCode < 500;
+          return {
+            success: false,
+            error: isClientFault
+              ? fallbackErr.message
+              : 'Could not schedule appointment. Please try again.',
+          };
         }
-      } catch (fallbackErr) {
-        return {
-          success: false,
-          error: fallbackErr.message || apiErr.message || 'Could not schedule appointment.',
-        };
       }
 
       return {
@@ -63,9 +72,12 @@ export const appointmentService = {
    * @returns {Promise<Object|null>}
    */
   async getAppointmentById(id) {
+    if (typeof id !== 'string' || !/^VHA-[A-Z0-9]{6,24}$/i.test(id.trim())) {
+      return null;
+    }
     try {
-      const response = await apiClient(`/api/appointments/${id}`);
-      return response?.appointment || null;
+      const response = await apiClient(`/api/appointments/${encodeURIComponent(id.trim().toUpperCase())}`);
+      return response?.data || response?.appointment || null;
     } catch {
       return null;
     }

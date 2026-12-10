@@ -29,8 +29,26 @@ function getHealth(req, res) {
   });
 }
 
+let cachedCount = 0;
+let cachedCountExpiresAt = 0;
+const COUNT_CACHE_TTL_MS = 5000;
+
+function getAppointmentsCountSafe() {
+  const now = Date.now();
+  if (now < cachedCountExpiresAt) {
+    return cachedCount;
+  }
+  try {
+    cachedCount = db.readCollection('appointments').length;
+    cachedCountExpiresAt = now + COUNT_CACHE_TTL_MS;
+  } catch {
+    // Keep last known count if storage is temporarily unavailable
+  }
+  return cachedCount;
+}
+
 function getSystemInfo(req, res) {
-  const appointmentsCount = db.readCollection('appointments').length;
+  const appointmentsCount = getAppointmentsCountSafe();
 
   res.json({
     success: true,

@@ -10,10 +10,20 @@ const dotenv = require('dotenv');
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+function parseTrustProxy(val) {
+  if (val === undefined || val === null || val === '') return false;
+  const trimmed = String(val).trim().toLowerCase();
+  if (trimmed === 'false' || trimmed === '0') return false;
+  if (trimmed === 'true') return true;
+  if (/^\d+$/.test(trimmed)) return parseInt(trimmed, 10);
+  return String(val).trim();
+}
+
 const config = {
   env: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || process.env.BACKEND_PORT || '5000', 10),
   host: process.env.HOST || '0.0.0.0',
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   gemini: {
     apiKey: process.env.GEMINI_API_KEY || '',
     model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
