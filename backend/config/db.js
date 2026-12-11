@@ -93,6 +93,41 @@ class JsonDatabase {
   }
 
   /**
+   * Finds documents matching a predicate or filter object
+   * @param {string} collectionName
+   * @param {Function|object} query
+   * @returns {Array<any>}
+   */
+  find(collectionName, query = {}) {
+    const items = this.readCollection(collectionName);
+    if (typeof query === 'function') {
+      return items.filter(query);
+    }
+    return items.filter(item => {
+      return Object.keys(query).every(key => item[key] === query[key]);
+    });
+  }
+
+  /**
+   * Finds a single document by ID or filter
+   * @param {string} collectionName
+   * @param {string|Function|object} query
+   * @returns {any|null}
+   */
+  findOne(collectionName, query) {
+    const items = this.readCollection(collectionName);
+    if (typeof query === 'string') {
+      return items.find(item => item.id === query) || null;
+    }
+    if (typeof query === 'function') {
+      return items.find(query) || null;
+    }
+    return items.find(item => {
+      return Object.keys(query).every(key => item[key] === query[key]);
+    }) || null;
+  }
+
+  /**
    * Inserts a document into collection
    * @param {string} collectionName
    * @param {object} doc

@@ -40,5 +40,26 @@
     "bookedAt": "2026-09-25T10:59:26.960Z",
     "cancellationReason": "Patient recovered",
     "cancelledAt": "2026-09-25T10:59:26.969Z"
+  },
+  {
+    "id": "VHA-GUCG77PKNL72PCDA",
+    "createdAt": "2026-12-10T15:11:51.404Z",
+    "updatedAt": "2026-12-10T15:11:51.433Z",
+    "doctorId": "1",
+    "doctorName": "Dr. Priya Sharma",
+    "doctorSpecialty": "Cardiologist",
+    "doctorArea": "Indirapuram",
+    "consultationFee": 800,
+    "patientName": "Test Patient",
+    "patientPhone": "+91 99999 88888",
+    "patientEmail": "test@example.com",
+    "date": "2026-12-11",
+    "timeSlot": "10:00 AM",
+    "symptoms": "Mild chest discomfort after walking",
+    "notes": "",
+    "status": "cancelled",
+    "bookedAt": "2026-12-10T15:11:51.403Z",
+    "cancellationReason": "Patient recovered",
+    "cancelledAt": "2026-12-10T15:11:51.432Z"
   }
 ]
