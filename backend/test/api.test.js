@@ -10,7 +10,7 @@ let server;
 const PORT = 5001; // test port
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
-function request(method, path, body = null, headers = {}) {
+function request(method, path, body = null, headers = {}, rawBody = null) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, BASE_URL);
     const reqOptions = {
@@ -39,7 +39,9 @@ function request(method, path, body = null, headers = {}) {
 
     req.on('error', reject);
 
-    if (body) {
+    if (rawBody !== null) {
+      req.write(rawBody);
+    } else if (body !== null) {
       req.write(JSON.stringify(body));
     }
     req.end();
@@ -289,6 +291,28 @@ async function runTests() {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+
+    // 19. Null Body, Invalid JSON, Malformed API Key, Unknown Doctor Slots & Duplicate Filters
+    const nullBodyRes = await request('POST', '/api/symptoms/assess', null, {}, 'null');
+    assert(nullBodyRes.status === 400 && nullBodyRes.body?.code === 'INVALID_BODY', 'POST /api/symptoms/assess rejects JSON null body with 400');
+
+    const badJsonRes = await request('POST', '/api/appointments', null, {}, '{bad');
+    assert(badJsonRes.status === 400 && badJsonRes.body?.code === 'INVALID_JSON', 'Malformed JSON body returns clean 400 INVALID_JSON');
+
+    const badApiKeyRes = await request('POST', '/api/symptoms/assess', { symptoms: 'headache' }, { 'x-gemini-api-key': 'bad' });
+    assert(badApiKeyRes.status === 400 && badApiKeyRes.body?.code === 'INVALID_API_KEY', 'Explicit malformed x-gemini-api-key returns 400 INVALID_API_KEY');
+
+    const whitespaceHistoryRes = await request('POST', '/api/chat', {
+      message: 'Hello doctor',
+      history: [{ role: 'user', content: '   ' }]
+    });
+    assert(whitespaceHistoryRes.status === 400, 'POST /api/chat rejects whitespace-only history content');
+
+    const missingDocSlotsRes = await request('GET', '/api/doctors/99999/slots');
+    assert(missingDocSlotsRes.status === 404 && missingDocSlotsRes.body?.code === 'DOCTOR_NOT_FOUND', 'GET /api/doctors/99999/slots returns 404 instead of synthetic slots');
+
+    const dupDocFilterRes = await request('GET', '/api/doctors?specialty=a&specialty=b');
+    assert(dupDocFilterRes.status === 400, 'GET /api/doctors rejects duplicate query parameters');
 
   } catch (err) {
     console.error('Test execution error:', err);

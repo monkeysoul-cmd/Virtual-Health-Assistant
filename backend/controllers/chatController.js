@@ -7,7 +7,8 @@ const chatService = require('../services/chatService');
 async function handleChat(req, res, next) {
   try {
     const { message, history } = req.body;
-    const apiKey = req.headers['x-gemini-api-key'] || req.body.apiKey;
+    const rawHeaderKey = req.headers['x-gemini-api-key'];
+    const apiKey = Array.isArray(rawHeaderKey) ? rawHeaderKey[0] : (rawHeaderKey ?? req.body.apiKey);
 
     const response = await chatService.processDoctorChat({
       message,

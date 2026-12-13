@@ -3,7 +3,18 @@
  * Validates request bodies, parameters, and headers before passing to controllers.
  */
 
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 function validateSymptomInput(req, res, next) {
+  if (!isPlainObject(req.body)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid request payload.',
+      code: 'INVALID_BODY'
+    });
+  }
   const { symptoms } = req.body;
   if (!symptoms || typeof symptoms !== 'string') {
     return res.status(400).json({
@@ -193,7 +204,14 @@ function validateAppointmentInput(req, res, next) {
 }
 
 function validateDoctorSearch(req, res, next) {
-  const { area, query } = req.body;
+  if (!isPlainObject(req.body)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid request payload.',
+      code: 'INVALID_BODY'
+    });
+  }
+  const { area, query, specialty } = req.body;
   const searchTarget = area || query;
   if (!searchTarget || typeof searchTarget !== 'string') {
     return res.status(400).json({
@@ -210,12 +228,29 @@ function validateDoctorSearch(req, res, next) {
       code: 'INVALID_SEARCH_QUERY'
     });
   }
+  if (specialty !== undefined && specialty !== null) {
+    if (typeof specialty !== 'string' || specialty.trim().length > 80) {
+      return res.status(400).json({
+        success: false,
+        error: 'Specialty filter cannot exceed 80 characters.',
+        code: 'INVALID_SPECIALTY'
+      });
+    }
+    req.body.specialty = specialty.replace(/[\r\n\t\x00-\x1F\x7F]+/g, ' ').trim();
+  }
   if (area) req.body.area = trimmed;
   if (query) req.body.query = trimmed;
   next();
 }
 
 function validateChatMessage(req, res, next) {
+  if (!isPlainObject(req.body)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid request payload.',
+      code: 'INVALID_BODY'
+    });
+  }
   const { message, history } = req.body;
   if (!message || typeof message !== 'string') {
     return res.status(400).json({
@@ -242,11 +277,11 @@ function validateChatMessage(req, res, next) {
     }
     for (const item of history) {
       if (
-        !item ||
-        typeof item !== 'object' ||
+        !isPlainObject(item) ||
         typeof item.role !== 'string' ||
         !ALLOWED_CHAT_ROLES.has(item.role) ||
         typeof item.content !== 'string' ||
+        item.content.trim().length === 0 ||
         item.content.length > 1000
       ) {
         return res.status(400).json({

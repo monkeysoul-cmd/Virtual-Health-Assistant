@@ -46,26 +46,37 @@ export function DoctorDirectory() {
       return;
     }
     setIsLoading(true);
-    const result = await getDoctorsInArea(searchQuery, apiKey);
-    setIsLoading(false);
-    if (result.error) {
-      toast({ variant: 'destructive', title: 'AI Search Failed', description: result.error });
-    } else if (result.doctors) {
-      const doctorsWithIcons = result.doctors.map((doc, idx) => ({
-        ...doc, id: `ai-${idx}`, icon: Stethoscope,
-      }));
-      setAiDoctors(doctorsWithIcons);
+    try {
+      const result = await getDoctorsInArea(searchQuery, apiKey);
+      if (result?.error) {
+        toast({ variant: 'destructive', title: 'AI Search Failed', description: result.error });
+      } else if (result?.doctors) {
+        const doctorsWithIcons = result.doctors.map((doc, idx) => ({
+          ...doc, id: `ai-${idx}`, icon: Stethoscope,
+        }));
+        setAiDoctors(doctorsWithIcons);
+        toast({
+          title: 'Search Complete',
+          description: `Found ${result.doctors.length} doctor${result.doctors.length !== 1 ? 's' : ''}.`,
+        });
+      }
+    } catch {
       toast({
-        title: 'Search Complete',
-        description: `Found ${result.doctors.length} doctor${result.doctors.length !== 1 ? 's' : ''}.`,
+        variant: 'destructive',
+        title: 'Search Failed',
+        description: 'Unable to search doctors right now. Please try again.',
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredDoctors = doctors.filter(doctor =>
-    doctor.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doctor.name.toLowerCase().includes(searchQuery.toLowerCase())
+    !normalizedQuery ||
+    doctor.area.toLowerCase().includes(normalizedQuery) ||
+    doctor.specialty.toLowerCase().includes(normalizedQuery) ||
+    doctor.name.toLowerCase().includes(normalizedQuery)
   );
 
   const doctorsToDisplay = isAiMode ? aiDoctors : filteredDoctors;

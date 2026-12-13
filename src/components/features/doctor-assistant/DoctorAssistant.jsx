@@ -12,7 +12,6 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
   const [dragStart, setDragStart]           = useState({ x: 0, y: 0 });
   const [userClosed, setUserClosed]         = useState(false);
   const [isScrolled, setIsScrolled]         = useState(false);
-  const [scrollY, setScrollY]               = useState(0);
   const [viewport, setViewport]             = useState({ width: 1440, height: 900 });
   const [portalTarget, setPortalTarget]     = useState(null);
 
@@ -104,7 +103,6 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
   useEffect(() => {
     const handleScroll = () => {
       const scrolled = window.scrollY > 40;
-      setScrollY(window.scrollY);
       setIsScrolled(prev => {
         if (prev !== scrolled) {
           // Reset drag offset when transitioning between docked modes for smooth placement

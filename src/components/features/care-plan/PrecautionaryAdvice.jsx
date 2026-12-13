@@ -4,13 +4,16 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { ShieldCheck, CheckCircle, Pill } from 'lucide-react';
 
 export function PrecautionaryAdvice({ condition }) {
-  if (!condition) return null;
+  if (!condition || typeof condition.condition !== 'string' || !condition.condition.trim()) return null;
 
+  const condLower = condition.condition.toLowerCase().trim();
   const localPrecaution = precautions.find(
-    p => p.condition.toLowerCase() === condition.condition.toLowerCase()
+    p => p.condition.toLowerCase() === condLower
   );
 
-  const adviceList = condition.precautions || (localPrecaution ? localPrecaution.advice : []);
+  const adviceList = Array.isArray(condition.precautions) && condition.precautions.length > 0
+    ? condition.precautions
+    : (localPrecaution ? localPrecaution.advice : []);
 
   if (adviceList.length === 0) return null;
 

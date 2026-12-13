@@ -29,6 +29,15 @@ function errorHandler(err, req, res, next) {
   const safeLog = redactSecrets(err.stack || err.message || 'Unknown error');
   console.error(`[Error] Unhandled exception on ${sanitizeLogPath(req.method)} ${sanitizeLogPath(req.path)}:`, safeLog);
 
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      error: 'Malformed JSON request body.',
+      code: 'INVALID_JSON',
+      timestamp: new Date().toISOString()
+    });
+  }
+
   const rawStatus = Number(err.status || err.statusCode || 500);
   const statusCode = rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
   const isClientError = statusCode < 500;

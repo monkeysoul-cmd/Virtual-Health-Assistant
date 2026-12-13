@@ -115,7 +115,26 @@ export async function bookAppointmentAction(data) {
   }
 
   try {
-    return await appointmentService.bookAppointment(data);
+    const result = await appointmentService.bookAppointment(data);
+    if (result?.success && result.booking) {
+      const b = result.booking;
+      return {
+        success: true,
+        booking: {
+          id: b.id,
+          doctorId: b.doctorId,
+          doctorName: b.doctorName,
+          doctorSpecialty: b.doctorSpecialty,
+          date: b.date,
+          timeSlot: b.timeSlot,
+          status: b.status,
+        },
+      };
+    }
+    return {
+      success: false,
+      error: result?.error || 'Could not schedule appointment.',
+    };
   } catch {
     return {
       success: false,
