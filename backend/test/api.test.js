@@ -292,9 +292,9 @@ async function runTests() {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 
-    // 19. Null Body, Invalid JSON, Malformed API Key, Unknown Doctor Slots & Duplicate Filters
-    const nullBodyRes = await request('POST', '/api/symptoms/assess', null, {}, 'null');
-    assert(nullBodyRes.status === 400 && nullBodyRes.body?.code === 'INVALID_BODY', 'POST /api/symptoms/assess rejects JSON null body with 400');
+    // 19. Array/Non-Object Body, Invalid JSON, Malformed API Key, Unknown Doctor Slots & Duplicate Filters
+    const arrayBodyRes = await request('POST', '/api/symptoms/assess', [], {}, '[]');
+    assert(arrayBodyRes.status === 400 && arrayBodyRes.body?.code === 'INVALID_BODY', 'POST /api/symptoms/assess rejects JSON array body with 400 INVALID_BODY');
 
     const badJsonRes = await request('POST', '/api/appointments', null, {}, '{bad');
     assert(badJsonRes.status === 400 && badJsonRes.body?.code === 'INVALID_JSON', 'Malformed JSON body returns clean 400 INVALID_JSON');
