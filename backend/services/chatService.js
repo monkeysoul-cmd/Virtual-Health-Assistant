@@ -91,9 +91,12 @@ class ChatService {
         source: 'gemini-ai'
       };
     } catch (err) {
+      if (err?.statusCode === 400) {
+        throw err;
+      }
       console.warn(`[ChatService] AI chat fallback triggered: ${err.message}`);
       return {
-        reply: this.localFallbackChat(message),
+        reply: this.localFallbackChat(cleanMessage),
         source: 'clinical-rules-fallback'
       };
     }

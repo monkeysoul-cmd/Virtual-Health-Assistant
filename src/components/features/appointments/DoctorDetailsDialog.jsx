@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -21,7 +21,7 @@ const availableTimes = [
 
 export function DoctorDetailsDialog({ doctor, onClose }) {
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedTime, setSelectedTime] = useState();
+  const [selectedTime, setSelectedTime] = useState('');
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +29,17 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
+  useEffect(() => {
+    setSelectedDate(new Date());
+    setSelectedTime('');
+    setIsSubmitting(false);
+  }, [doctor?.id]);
+
   if (!doctor) return null;
+
+  const slotOptions = Array.isArray(doctor.availableSlots) && doctor.availableSlots.length > 0
+    ? doctor.availableSlots
+    : availableTimes;
 
   const handleBooking = async () => {
     const isDateValid = selectedDate instanceof Date && !isNaN(selectedDate.getTime());
@@ -42,21 +52,41 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
       return;
     }
 
+    const trimmedName = patientName.trim();
+    if (trimmedName && trimmedName.length < 2) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Name',
+        description: 'Patient name must be at least 2 characters.',
+      });
+      return;
+    }
+
+    const trimmedPhone = patientPhone.trim();
+    if (trimmedPhone && (trimmedPhone.length < 8 || !/^[+\d\s()-]+$/.test(trimmedPhone))) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Phone Number',
+        description: 'Please enter a valid contact phone number (at least 8 characters).',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await bookAppointmentAction({
         doctorId: doctor.id,
         doctorName: doctor.name,
         doctorSpecialty: doctor.specialty,
-        patientName: patientName.trim() || 'Guest Patient',
-        patientPhone: patientPhone.trim() || '+91 98765 43210',
+        patientName: trimmedName || 'Guest Patient',
+        patientPhone: trimmedPhone || '+91 98765 43210',
         date: format(selectedDate, 'yyyy-MM-dd'),
         timeSlot: selectedTime
       });
 
-      if (res.success) {
+      if (res?.success) {
         toast({
-          title: `Appointment Confirmed! (${res.booking.id})`,
+          title: `Appointment Confirmed! (${res.booking?.id || 'Confirmed'})`,
           description: `Your appointment with ${doctor.name} is scheduled for ${format(selectedDate, 'PPP')} at ${selectedTime}.`,
         });
         onClose();
@@ -64,7 +94,7 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
         toast({
           variant: 'destructive',
           title: 'Booking Notice',
-          description: res.error || 'The selected slot might already be occupied. Please choose another slot.',
+          description: res?.error || 'The selected slot might already be occupied. Please choose another slot.',
         });
       }
     } catch {
@@ -106,7 +136,7 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
           <div>
             <label className="text-xs font-medium text-[#a3a9b8] mb-1.5 block">Select Time Slot</label>
             <div className="grid grid-cols-3 gap-2 mb-2">
-              {availableTimes.map(time => {
+              {slotOptions.map(time => {
                 const isSelected = selectedTime === time;
                 return (
                   <button
@@ -124,12 +154,12 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
                 );
               })}
             </div>
-            <Select onValueChange={setSelectedTime} value={selectedTime}>
+            <Select onValueChange={setSelectedTime} value={selectedTime || undefined}>
               <SelectTrigger className="bg-[#1a1e28] border-white/10 focus:ring-emerald-500 text-xs">
                 <SelectValue placeholder="Or choose time from dropdown..." />
               </SelectTrigger>
               <SelectContent className="bg-[#11141c] border-white/10 text-foreground">
-                {availableTimes.map(time => (
+                {slotOptions.map(time => (
                   <SelectItem key={time} value={time} className="focus:bg-emerald-500/20 focus:text-foreground">
                     {time}
                   </SelectItem>

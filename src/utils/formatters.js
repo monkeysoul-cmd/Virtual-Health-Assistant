@@ -37,9 +37,19 @@ export function formatPhoneNumber(phone) {
  */
 export function generateReferenceCode(prefix = 'VHA') {
   const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const length = 16;
+  const randomBytes = new Uint32Array(length);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(randomBytes);
+  } else {
+    const nodeCrypto = require('crypto');
+    for (let i = 0; i < length; i++) {
+      randomBytes[i] = nodeCrypto.randomInt(0, chars.length);
+    }
+  }
   let random = '';
-  for (let i = 0; i < 6; i++) {
-    random += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (let i = 0; i < length; i++) {
+    random += chars.charAt(randomBytes[i] % chars.length);
   }
   return `${prefix}-${random}`;
 }

@@ -139,7 +139,7 @@ class SymptomService {
    */
   async assessSymptoms(symptoms, apiKey) {
     const sanitizedSymptoms = String(symptoms || '')
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/g, ' ')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F<>]+/g, ' ')
       .trim()
       .slice(0, 1000);
 
@@ -173,12 +173,28 @@ For musculoskeletal injuries, designate "Fracture" or "Sprain". Ensure likelihoo
 
       if (response && Array.isArray(response.conditions) && response.conditions.length > 0) {
         const enriched = response.conditions.slice(0, 3).map(item => {
-          const likelihood = Math.min(99, Math.max(10, parseInt(item.likelihood || 50, 10)));
+          const safeCond = typeof item?.condition === 'string' && item.condition.trim()
+            ? item.condition.trim().slice(0, 80)
+            : 'General Malaise';
+          const parsedLikelihood = parseInt(item?.likelihood, 10);
+          const likelihood = Number.isFinite(parsedLikelihood) ? Math.min(99, Math.max(10, parsedLikelihood)) : 50;
+          const safePrecautions = Array.isArray(item?.precautions)
+            ? item.precautions.filter(p => typeof p === 'string' && p.trim()).map(p => p.trim().slice(0, 300)).slice(0, 6)
+            : null;
+          const rawPlan = item?.prescribedPlan;
+          const safePlan = rawPlan && typeof rawPlan === 'object' && !Array.isArray(rawPlan) && typeof rawPlan.medicationAdvice === 'string'
+            ? {
+                medicationAdvice: rawPlan.medicationAdvice.trim().slice(0, 500),
+                dietaryGuidelines: Array.isArray(rawPlan.dietaryGuidelines) ? rawPlan.dietaryGuidelines.filter(x => typeof x === 'string' && x.trim()).slice(0, 5) : [],
+                activityLevel: typeof rawPlan.activityLevel === 'string' ? rawPlan.activityLevel.trim().slice(0, 500) : '',
+                warningSigns: Array.isArray(rawPlan.warningSigns) ? rawPlan.warningSigns.filter(x => typeof x === 'string' && x.trim()).slice(0, 5) : []
+              }
+            : null;
           return this.enrichConditionData(
-            item.condition || 'General Malaise',
+            safeCond,
             likelihood,
-            item.prescribedPlan,
-            item.precautions
+            safePlan,
+            safePrecautions
           );
         });
 
@@ -195,6 +211,9 @@ For musculoskeletal injuries, designate "Fracture" or "Sprain". Ensure likelihoo
         source: 'clinical-rules-fallback'
       };
     } catch (err) {
+      if (err?.statusCode === 400) {
+        throw err;
+      }
       console.warn(`[SymptomService] AI evaluation error: ${err.message}. Engaging fallback engine.`);
       const fallbackResults = this.localFallbackAssessment(sanitizedSymptoms);
       return {

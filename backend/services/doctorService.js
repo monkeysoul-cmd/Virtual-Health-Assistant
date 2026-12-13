@@ -101,9 +101,9 @@ class DoctorService {
    */
   async searchDoctors({ area, specialty, query, apiKey }) {
     const rawTarget = area || query || specialty || '';
-    const searchTarget = String(rawTarget).replace(/[\r\n\t\x00-\x1F\x7F]+/g, ' ').trim().slice(0, 120);
+    const searchTarget = String(rawTarget).replace(/[\r\n\t\x00-\x1F\x7F<>]+/g, ' ').trim().slice(0, 120);
     const cleanSpecialty = specialty
-      ? String(specialty).replace(/[\r\n\t\x00-\x1F\x7F]+/g, ' ').trim().slice(0, 80)
+      ? String(specialty).replace(/[\r\n\t\x00-\x1F\x7F<>]+/g, ' ').trim().slice(0, 80)
       : 'General';
 
     if (!searchTarget) {
@@ -142,15 +142,15 @@ All doctor names must be realistic Indian names. Provide valid phone formatting.
       });
 
       if (response && Array.isArray(response.doctors) && response.doctors.length > 0) {
-        const enrichedDoctors = response.doctors.map((d, index) => ({
-          id: `ai_${Date.now()}_${index}`,
-          name: d.name || `Dr. Specialist ${index + 1}`,
-          specialty: d.specialty || specialty || 'General Practitioner',
-          area: d.area || searchTarget,
-          contact: d.contact || '+91 98765 00000',
-          hospital: d.hospital || `${searchTarget} Medical Centre`,
-          experienceYears: d.experienceYears || 10,
-          rating: d.rating || 4.8,
+        const enrichedDoctors = response.doctors.slice(0, 6).map((d, index) => ({
+          id: `ai-${index}`,
+          name: typeof d?.name === 'string' && d.name.trim() ? d.name.trim().slice(0, 120) : `Dr. Specialist ${index + 1}`,
+          specialty: typeof d?.specialty === 'string' && d.specialty.trim() ? d.specialty.trim().slice(0, 80) : (cleanSpecialty || 'General Practitioner'),
+          area: typeof d?.area === 'string' && d.area.trim() ? d.area.trim().slice(0, 120) : searchTarget,
+          contact: typeof d?.contact === 'string' && d.contact.trim() ? d.contact.trim().slice(0, 30) : '+91 98765 00000',
+          hospital: typeof d?.hospital === 'string' && d.hospital.trim() ? d.hospital.trim().slice(0, 120) : `${searchTarget} Medical Centre`,
+          experienceYears: Number.isFinite(Number(d?.experienceYears)) ? Math.min(60, Math.max(1, Number(d.experienceYears))) : 10,
+          rating: Number.isFinite(Number(d?.rating)) ? Math.min(5, Math.max(1, Number(d.rating))) : 4.8,
           consultationFee: 700,
           availableSlots: ['09:00 AM', '10:00 AM', '11:00 AM', '01:00 PM', '02:00 PM', '03:00 PM'],
           isAiGenerated: true
@@ -167,6 +167,9 @@ All doctor names must be realistic Indian names. Provide valid phone formatting.
         source: 'local-directory-fallback'
       };
     } catch (err) {
+      if (err?.statusCode === 400) {
+        throw err;
+      }
       console.warn(`[DoctorService] AI doctor search fallback triggered: ${err.message}`);
       return {
         doctors: this.localFallbackDoctorSearch(searchTarget),

@@ -4,18 +4,39 @@
 
 const doctorService = require('../services/doctorService');
 
+const DOCTOR_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
+
+function getSingleQueryParam(val) {
+  if (val === undefined) return { valid: true, value: undefined };
+  if (typeof val !== 'string') return { valid: false, value: undefined };
+  return { valid: true, value: val.trim() };
+}
+
 function getDoctors(req, res, next) {
   try {
-    const { specialty, area, city, limit, offset } = req.query;
-    const rawLimit = parseInt(limit, 10);
-    const rawOffset = parseInt(offset, 10);
+    const specParam = getSingleQueryParam(req.query.specialty);
+    const areaParam = getSingleQueryParam(req.query.area);
+    const cityParam = getSingleQueryParam(req.query.city);
+    const limitParam = getSingleQueryParam(req.query.limit);
+    const offsetParam = getSingleQueryParam(req.query.offset);
+
+    if (!specParam.valid || !areaParam.valid || !cityParam.valid || !limitParam.valid || !offsetParam.valid) {
+      return res.status(400).json({
+        success: false,
+        error: 'Duplicate or invalid query parameters are not permitted.',
+        code: 'INVALID_QUERY_PARAM'
+      });
+    }
+
+    const rawLimit = parseInt(limitParam.value, 10);
+    const rawOffset = parseInt(offsetParam.value, 10);
     const parsedLimit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 50;
     const parsedOffset = Number.isFinite(rawOffset) ? Math.max(0, rawOffset) : 0;
 
     const doctorsList = doctorService.getAllDoctors({
-      specialty: typeof specialty === 'string' ? specialty.slice(0, 100) : undefined,
-      area: typeof area === 'string' ? area.slice(0, 100) : undefined,
-      city: typeof city === 'string' ? city.slice(0, 100) : undefined,
+      specialty: specParam.value ? specParam.value.slice(0, 100) : undefined,
+      area: areaParam.value ? areaParam.value.slice(0, 100) : undefined,
+      city: cityParam.value ? cityParam.value.slice(0, 100) : undefined,
       limit: parsedLimit,
       offset: parsedOffset
     });
@@ -32,7 +53,14 @@ function getDoctors(req, res, next) {
 
 function getDoctorById(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+    if (!DOCTOR_ID_REGEX.test(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid doctor identifier format.',
+        code: 'INVALID_DOCTOR_ID'
+      });
+    }
     const doctor = doctorService.getDoctorById(id);
 
     if (!doctor) {
@@ -55,7 +83,8 @@ function getDoctorById(req, res, next) {
 async function searchDoctors(req, res, next) {
   try {
     const { area, specialty, query } = req.body;
-    const apiKey = req.headers['x-gemini-api-key'] || req.body.apiKey;
+    const rawHeaderKey = req.headers['x-gemini-api-key'];
+    const apiKey = Array.isArray(rawHeaderKey) ? rawHeaderKey[0] : (rawHeaderKey ?? req.body.apiKey);
 
     const result = await doctorService.searchDoctors({
       area,
@@ -97,7 +126,24 @@ function isValidCalendarDate(dateStr) {
 
 function getDoctorSlots(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+    if (!DOCTOR_ID_REGEX.test(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid doctor identifier format.',
+        code: 'INVALID_DOCTOR_ID'
+      });
+    }
+
+    const isAiDoctor = /^ai-[0-9]{1,3}$/.test(id);
+    if (!isAiDoctor && !doctorService.getDoctorById(id)) {
+      return res.status(404).json({
+        success: false,
+        error: `Doctor with ID "${id}" was not found.`,
+        code: 'DOCTOR_NOT_FOUND'
+      });
+    }
+
     const { date } = req.query;
 
     if (date !== undefined && (typeof date !== 'string' || !isValidCalendarDate(date.trim()))) {

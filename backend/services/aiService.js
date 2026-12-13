@@ -14,14 +14,26 @@ class AiService {
   }
 
   /**
-   * Resolve which API key to use for a request
+   * Resolve which API key to use for a request; reject malformed explicit keys
    * @param {string} [providedApiKey]
    * @returns {string}
    */
   resolveApiKey(providedApiKey) {
-    if (typeof providedApiKey === 'string') {
+    if (providedApiKey !== undefined && providedApiKey !== null && providedApiKey !== '') {
+      if (typeof providedApiKey !== 'string') {
+        const err = new Error('Invalid Gemini API key format.');
+        err.statusCode = 400;
+        err.code = 'INVALID_API_KEY';
+        throw err;
+      }
       const trimmed = providedApiKey.trim();
-      if (trimmed.length > 10 && trimmed.length <= 256 && !/[\s\r\n]/.test(trimmed)) {
+      if (trimmed.length > 0) {
+        if (trimmed.length < 10 || trimmed.length > 256 || /[\x00-\x1F\x7F\s]/.test(trimmed)) {
+          const err = new Error('Invalid Gemini API key format.');
+          err.statusCode = 400;
+          err.code = 'INVALID_API_KEY';
+          throw err;
+        }
         return trimmed;
       }
     }
@@ -29,7 +41,7 @@ class AiService {
   }
 
   sanitizeModelName(model) {
-    if (typeof model === 'string' && !model.includes('..') && /^[a-zA-Z0-9._-]+$/.test(model)) {
+    if (typeof model === 'string' && model.length <= 64 && !model.includes('..') && /^[a-zA-Z0-9._-]+$/.test(model)) {
       return model;
     }
     return this.defaultModel;
@@ -141,10 +153,16 @@ class AiService {
     try {
       return JSON.parse(raw);
     } catch (parseErr) {
-      // If direct parse fails, try extracting JSON substring
-      const jsonMatch = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
-      if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]);
+      // Linear-time bounded brace/bracket extraction (avoids backtracking regexes)
+      const objStart = raw.indexOf('{');
+      const objEnd = raw.lastIndexOf('}');
+      if (objStart !== -1 && objEnd > objStart) {
+        return JSON.parse(raw.slice(objStart, objEnd + 1));
+      }
+      const arrStart = raw.indexOf('[');
+      const arrEnd = raw.lastIndexOf(']');
+      if (arrStart !== -1 && arrEnd > arrStart) {
+        return JSON.parse(raw.slice(arrStart, arrEnd + 1));
       }
       throw new Error(`Failed to parse AI JSON response: ${parseErr.message}`);
     }

@@ -8,7 +8,8 @@ async function assess(req, res, next) {
   try {
     const { symptoms } = req.body;
     // Check if client supplied an API key in header (x-gemini-api-key) or body
-    const apiKey = req.headers['x-gemini-api-key'] || req.body.apiKey;
+    const rawHeaderKey = req.headers['x-gemini-api-key'];
+    const apiKey = Array.isArray(rawHeaderKey) ? rawHeaderKey[0] : (rawHeaderKey ?? req.body.apiKey);
 
     const result = await symptomService.assessSymptoms(symptoms, apiKey);
 

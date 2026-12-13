@@ -148,9 +148,10 @@ function cancelAppointment(req, res, next) {
     }
 
     const rawReason = req.body?.reason;
-    const reason = typeof rawReason === 'string' && rawReason.trim()
-      ? rawReason.trim().slice(0, 300)
-      : undefined;
+    const cleanReason = typeof rawReason === 'string'
+      ? rawReason.replace(/[\r\n\x00-\x1F\x7F]+/g, ' ').trim().slice(0, 300)
+      : '';
+    const reason = cleanReason || undefined;
 
     const cancelled = appointmentService.cancelAppointment(id, reason);
     res.json({

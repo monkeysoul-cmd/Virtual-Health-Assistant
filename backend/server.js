@@ -100,8 +100,16 @@ if (require.main === module) {
     console.log(`======================================================\n`);
   });
 
-  // Graceful Shutdown
+  // Protect against Slowloris / lingering socket exhaustion
+  server.requestTimeout = 30000;
+  server.headersTimeout = 15000;
+  server.keepAliveTimeout = 5000;
+
+  // Graceful Shutdown (guard against duplicate signals)
+  let shuttingDown = false;
   const handleExit = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log(`\n[Server] Received ${signal}. Gracefully closing HTTP server...`);
     server.close(() => {
       console.log('[Server] Closed all remaining connections. Process exited cleanly.');
@@ -109,10 +117,11 @@ if (require.main === module) {
     });
 
     // Force shutdown if taking too long
-    setTimeout(() => {
+    const forceTimer = setTimeout(() => {
       console.error('[Server] Could not close connections in time, forcefully shutting down.');
       process.exit(1);
     }, 5000);
+    if (forceTimer.unref) forceTimer.unref();
   };
 
   process.on('SIGTERM', () => handleExit('SIGTERM'));

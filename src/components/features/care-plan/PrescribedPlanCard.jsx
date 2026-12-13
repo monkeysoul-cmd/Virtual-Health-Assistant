@@ -50,6 +50,8 @@ function RxSection({ title, icon: Icon, iconColor = 'text-emerald-400', iconBg =
 
       /* ─── List item ─── */
       function RxItem({text, icon: Icon, danger = false, delay = 0 }) {
+  const safeText = typeof text === 'string' ? text.trim() : '';
+  if (!safeText) return null;
   return (
       <li
         style={{ animationDelay: `${delay}ms` }}
@@ -58,7 +60,7 @@ function RxSection({ title, icon: Icon, iconColor = 'text-emerald-400', iconBg =
         <div className={`p-1.5 ${danger ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'} rounded-lg shrink-0 mt-0.5`}>
           <Icon className="w-3.5 h-3.5" />
         </div>
-        <span className="text-[13px] text-slate-200 leading-relaxed font-medium">{text}{!text.endsWith('.') ? '.' : ''}</span>
+        <span className="text-[13px] text-slate-200 leading-relaxed font-medium">{safeText}{!safeText.endsWith('.') ? '.' : ''}</span>
       </li>
       );
 }
@@ -70,7 +72,7 @@ function RxSection({ title, icon: Icon, iconColor = 'text-emerald-400', iconBg =
   useEffect(() => {
         setRxNumber(`Rx-${Math.floor(100000 + Math.random() * 900000)}`);
       setCurrentDate(format(new Date(), 'PPP'));
-  }, []);
+  }, [plan, conditionName]);
 
       if (!plan) return null;
 

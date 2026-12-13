@@ -91,24 +91,28 @@ export function SymptomCheckerForm() {
   const resultsRef = useRef(null);
 
   useEffect(() => {
+    setDoctorName(INDIAN_DOCTOR_NAMES[Math.floor(Math.random() * INDIAN_DOCTOR_NAMES.length)]);
     if (typeof window !== 'undefined') {
       const savedKey = localStorage.getItem('vha_gemini_key');
       if (savedKey) setApiKey(savedKey);
       const handleStorageUpdate = () => {
         const updatedKey = localStorage.getItem('vha_gemini_key');
-        if (updatedKey !== null) setApiKey(updatedKey);
+        setApiKey(updatedKey || '');
       };
       window.addEventListener('vha_storage_update', handleStorageUpdate);
       return () => window.removeEventListener('vha_storage_update', handleStorageUpdate);
     }
-    setDoctorName(INDIAN_DOCTOR_NAMES[Math.floor(Math.random() * INDIAN_DOCTOR_NAMES.length)]);
   }, []);
 
   useEffect(() => {
     if (state.potentialConditions?.length > 0) {
       setAssessmentResult({ potentialConditions: state.potentialConditions, error: null });
       setDoctorState('success');
-      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+      const scrollTimer = setTimeout(
+        () => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        200
+      );
+      return () => clearTimeout(scrollTimer);
     } else if (state.error) {
       toast({ variant: 'destructive', title: 'Submission Error', description: state.error });
       setAssessmentResult({ potentialConditions: [], error: state.error });
