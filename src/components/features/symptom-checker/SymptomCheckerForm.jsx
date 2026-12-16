@@ -26,6 +26,7 @@ import {
 import { DoctorDetailsDialog } from '@/components/features/appointments/DoctorDetailsDialog';
 
 const useActionStateHook = React.useActionState || ReactDOM.useFormState;
+import { LikelihoodBar } from '@/components/common/LikelihoodBar';
 import { DoctorAssistant } from '@/components/features/doctor-assistant/DoctorAssistant';
 import { PrescribedPlanCard } from '@/components/features/care-plan/PrescribedPlanCard';
 
@@ -34,28 +35,6 @@ const INDIAN_DOCTOR_NAMES = [
   'Dr. Sneha Reddy', 'Dr. Sanjay Sen', 'Dr. Neha Gupta',
   'Dr. Vikram Malhotra', 'Dr. Kavita Joshi', 'Dr. Anil Verma', 'Dr. Divya Iyer',
 ];
-
-/* ── Animated Likelihood Bar ── */
-function LikelihoodBar({ value, color = 'emerald' }) {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const t = setTimeout(() => setWidth(value), 80);
-    return () => clearTimeout(t);
-  }, [value]);
-  const colorMap = {
-    emerald: 'bg-emerald-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-500',
-  };
-  return (
-    <div className="likelihood-bar-track w-full mt-1.5">
-      <div
-        className={`likelihood-bar-fill ${colorMap[color]}`}
-        style={{ width: `${width}%`, transition: 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1)' }}
-      />
-    </div>
-  );
-}
 
 /* ── Submit Button ── */
 function SubmitButton() {
@@ -124,7 +103,7 @@ export function SymptomCheckerForm() {
 
   const addSymptom = (symptom) => {
     setSymptoms(prev => {
-      const list = prev ? prev.split(', ').filter(s => s) : [];
+      const list = prev ? prev.split(',').map(s => s.trim()).filter(Boolean) : [];
       if (!list.map(s => s.toLowerCase()).includes(symptom.toLowerCase())) list.push(symptom);
       return list.join(', ');
     });
@@ -151,7 +130,7 @@ export function SymptomCheckerForm() {
   const mostProbableCondition = assessmentResult.potentialConditions?.[0];
   const otherConditions = assessmentResult.potentialConditions?.slice(1);
   const getRecommendedDoctor = (conditionObj) => {
-    if (!conditionObj?.condition) return null;
+    if (!conditionObj || typeof conditionObj.condition !== 'string' || !conditionObj.condition.trim()) return null;
     const condKey = conditionObj.condition.toLowerCase().trim();
     let specialty = Object.hasOwn(conditionToSpecialty, condKey)
       ? conditionToSpecialty[condKey]
@@ -247,6 +226,8 @@ export function SymptomCheckerForm() {
                 placeholder="I'm experiencing headache, mild fever, and a sore throat for 2 days…"
                 className="min-h-[130px] text-sm pr-12 bg-[#161a24] text-[#eef0f5] border-white/10 focus-visible:ring-emerald-500 focus-visible:border-emerald-500/50 transition-colors duration-150 resize-none rounded-xl placeholder:text-[#7a8296]"
                 required
+                minLength={3}
+                maxLength={1000}
                 value={symptoms}
                 onChange={e => {
                   setSymptoms(e.target.value);

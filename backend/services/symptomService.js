@@ -24,7 +24,7 @@ class SymptomService {
     console.warn('[SymptomService] Using local rule-based clinical fallback matcher.');
     const inputWords = symptomsText
       .toLowerCase()
-      .split(/[,\s\.\?]+/)
+      .split(/[\s,.;:!?/()]+/)
       .map(w => w.trim())
       .filter(Boolean);
 
@@ -182,12 +182,21 @@ For musculoskeletal injuries, designate "Fracture" or "Sprain". Ensure likelihoo
             ? item.precautions.filter(p => typeof p === 'string' && p.trim()).map(p => p.trim().slice(0, 300)).slice(0, 6)
             : null;
           const rawPlan = item?.prescribedPlan;
-          const safePlan = rawPlan && typeof rawPlan === 'object' && !Array.isArray(rawPlan) && typeof rawPlan.medicationAdvice === 'string'
+          const fallbackPlan = Object.hasOwn(fallbackPrescribedPlans, safeCond.toLowerCase())
+            ? fallbackPrescribedPlans[safeCond.toLowerCase()]
+            : defaultPrescribedPlan;
+          const safePlan = rawPlan && typeof rawPlan === 'object' && !Array.isArray(rawPlan) && typeof rawPlan.medicationAdvice === 'string' && rawPlan.medicationAdvice.trim()
             ? {
                 medicationAdvice: rawPlan.medicationAdvice.trim().slice(0, 500),
-                dietaryGuidelines: Array.isArray(rawPlan.dietaryGuidelines) ? rawPlan.dietaryGuidelines.filter(x => typeof x === 'string' && x.trim()).slice(0, 5) : [],
-                activityLevel: typeof rawPlan.activityLevel === 'string' ? rawPlan.activityLevel.trim().slice(0, 500) : '',
-                warningSigns: Array.isArray(rawPlan.warningSigns) ? rawPlan.warningSigns.filter(x => typeof x === 'string' && x.trim()).slice(0, 5) : []
+                dietaryGuidelines: Array.isArray(rawPlan.dietaryGuidelines) && rawPlan.dietaryGuidelines.some(x => typeof x === 'string' && x.trim())
+                  ? rawPlan.dietaryGuidelines.filter(x => typeof x === 'string' && x.trim()).slice(0, 5)
+                  : fallbackPlan.dietaryGuidelines,
+                activityLevel: typeof rawPlan.activityLevel === 'string' && rawPlan.activityLevel.trim()
+                  ? rawPlan.activityLevel.trim().slice(0, 500)
+                  : fallbackPlan.activityLevel,
+                warningSigns: Array.isArray(rawPlan.warningSigns) && rawPlan.warningSigns.some(x => typeof x === 'string' && x.trim())
+                  ? rawPlan.warningSigns.filter(x => typeof x === 'string' && x.trim()).slice(0, 5)
+                  : fallbackPlan.warningSigns
               }
             : null;
           return this.enrichConditionData(
