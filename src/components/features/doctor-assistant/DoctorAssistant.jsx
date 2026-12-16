@@ -146,18 +146,17 @@ export function DoctorAssistant({ state = 'idle', details = '', doctorName = 'Dr
 
   /* ── Typewriter effect ── */
   useEffect(() => {
-    let current = '';
-    let index   = 0;
+    if (!bubbleText) return;
+    let index = 0;
     setDisplayedText('');
     const interval = setInterval(() => {
       if (index < bubbleText.length) {
-        current += bubbleText.charAt(index);
-        setDisplayedText(current);
-        index++;
+        index = Math.min(bubbleText.length, index + 2);
+        setDisplayedText(bubbleText.slice(0, index));
       } else {
         clearInterval(interval);
       }
-    }, 10);
+    }, 18);
     return () => clearInterval(interval);
   }, [bubbleText]);
 

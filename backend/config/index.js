@@ -3,12 +3,29 @@
  * Supports loading environment variables from backend/.env or root .env
  */
 
+const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
+// Resolve repository root safely even when bundled by Next.js (.next/server/chunks)
+function resolveBackendRoot() {
+  const cwdBackend = path.resolve(process.cwd(), 'backend');
+  if (fs.existsSync(path.join(cwdBackend, 'data'))) {
+    return cwdBackend;
+  }
+  const cwdDirect = process.cwd();
+  if (fs.existsSync(path.join(cwdDirect, 'data', 'medicalCatalog.js'))) {
+    return cwdDirect;
+  }
+  return path.resolve(__dirname, '..');
+}
+
+const backendRoot = resolveBackendRoot();
+const repoRoot = path.resolve(backendRoot, '..');
+
 // Attempt to load from backend/.env first, then root .env
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.join(backendRoot, '.env') });
+dotenv.config({ path: path.join(repoRoot, '.env') });
 
 function parseTrustProxy(val) {
   if (val === undefined || val === null || val === '') return false;
@@ -41,7 +58,9 @@ const config = {
     windowMs: 60 * 1000, // 1 minute
     maxRequests: Number.isFinite(parsedRateMax) && parsedRateMax > 0 ? parsedRateMax : 60
   },
-  storageDir: path.resolve(__dirname, '../data/storage')
+  storageDir: process.env.STORAGE_DIR
+    ? path.resolve(process.env.STORAGE_DIR)
+    : path.join(backendRoot, 'data', 'storage')
 };
 
 module.exports = config;

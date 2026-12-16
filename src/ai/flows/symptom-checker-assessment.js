@@ -41,7 +41,7 @@ const SymptomCheckerAssessmentOutputSchema = z.object({
  */
 function localFallbackAssessment(symptomsText) {
   console.warn("Gemini API call failed or key is missing. Using local rule-based assessment fallback.");
-  const inputWords = symptomsText.toLowerCase().split(/[,\s\.\?]+/).map(w => w.trim()).filter(Boolean);
+  const inputWords = symptomsText.toLowerCase().split(/[\s,.;:!?/()]+/).map(w => w.trim()).filter(Boolean);
   if (inputWords.length === 0) {
     return { conditions: [] };
   }

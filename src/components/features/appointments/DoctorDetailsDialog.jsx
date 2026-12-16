@@ -109,7 +109,7 @@ export function DoctorDetailsDialog({ doctor, onClose }) {
   };
 
   return (
-    <Dialog open={Boolean(doctor)} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog open={Boolean(doctor)} onOpenChange={(open) => { if (!open && !isSubmitting) onClose(); }}>
       <DialogContent className="sm:max-w-[440px] glass-dialog border border-white/10 animate-fade-in-up">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl text-[#eef0f5]">
