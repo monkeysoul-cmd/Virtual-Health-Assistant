@@ -30,9 +30,9 @@ function request(method, path, body = null, headers = {}, rawBody = null) {
       res.on('end', () => {
         try {
           const json = JSON.parse(data);
-          resolve({ status: res.statusCode, body: json });
+          resolve({ status: res.statusCode, headers: res.headers, body: json });
         } catch {
-          resolve({ status: res.statusCode, text: data });
+          resolve({ status: res.statusCode, headers: res.headers, text: data });
         }
       });
     });
@@ -313,6 +313,17 @@ async function runTests() {
 
     const dupDocFilterRes = await request('GET', '/api/doctors?specialty=a&specialty=b');
     assert(dupDocFilterRes.status === 400, 'GET /api/doctors rejects duplicate query parameters');
+
+    // 20. API CSP Header, Non-Credentialed CORS, & Own-Property Query Guard
+    const headerCheckRes = await request('GET', '/api/health', null, { Origin: 'http://localhost:9002' });
+    assert(
+      headerCheckRes.headers['content-security-policy'] === "default-src 'none'; frame-ancestors 'none'" &&
+      headerCheckRes.headers['access-control-allow-credentials'] === undefined,
+      'API responses enforce strict JSON CSP and non-credentialed CORS'
+    );
+
+    const protoQueryMatch = db.findOne('appointments', { toString: Object.prototype.toString });
+    assert(protoQueryMatch === null, 'JsonDatabase.findOne ignores inherited Object prototype keys');
 
   } catch (err) {
     console.error('Test execution error:', err);

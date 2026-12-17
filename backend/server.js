@@ -26,11 +26,12 @@ app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   if (req.path.startsWith('/api')) {
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   }
   next();
 });
 
-// CORS Configuration (restrict even in development to local loopback or explicit allowlist)
+// CORS Configuration (restrict even in development to local loopback or explicit allowlist; never send credentials)
 const allowWildcardCors = config.cors.origin.includes('*');
 const isLocalDevOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
 app.use(cors({
@@ -48,13 +49,13 @@ app.use(cors({
 
     return callback(null, false);
   },
-  credentials: !allowWildcardCors,
+  credentials: false,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-gemini-api-key']
 }));
 
 app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
 // Request Logging
 app.use(logger);
