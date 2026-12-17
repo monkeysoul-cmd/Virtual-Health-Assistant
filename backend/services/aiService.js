@@ -113,16 +113,20 @@ class AiService {
       clearTimeout(timeout);
 
       if (!response.ok) {
-        const errorText = await response.text();
+        const errorText = (await response.text()).slice(0, 2000);
         let errorJson;
         try {
           errorJson = JSON.parse(errorText);
         } catch {
           errorJson = { message: errorText };
         }
-        const errorMsg = errorJson?.error?.message || `HTTP ${response.status}: ${response.statusText}`;
-        console.warn(`[AI Service] Gemini API returned error: ${errorMsg}`);
-        throw new Error(errorMsg);
+        const rawMsg = errorJson?.error?.message || `HTTP ${response.status}: ${response.statusText}`;
+        const safeMsg = String(rawMsg)
+          .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_API_KEY]')
+          .replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]')
+          .slice(0, 300);
+        console.warn(`[AI Service] Gemini API returned error: ${safeMsg}`);
+        throw new Error(safeMsg);
       }
 
       const data = await response.json();

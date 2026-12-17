@@ -12,7 +12,8 @@ function rateLimiter(req, res, next) {
   // Bypass rate limiting in automated test mode unless explicitly testing rate limits
   if (process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT !== 'true') return next();
 
-  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const rawIp = req.ip || req.socket?.remoteAddress || 'unknown';
+  const ip = typeof rawIp === 'string' ? rawIp.replace(/^::ffff:/, '') : 'unknown';
   const now = Date.now();
   const windowMs = config.rateLimit.windowMs;
   const maxRequests = config.rateLimit.maxRequests;

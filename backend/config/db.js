@@ -8,7 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 const config = require('./index');
 
-const MAX_COLLECTION_DOCS = parseInt(process.env.MAX_COLLECTION_DOCS || '5000', 10);
+const parsedMaxDocs = parseInt(process.env.MAX_COLLECTION_DOCS || '5000', 10);
+const MAX_COLLECTION_DOCS = Number.isFinite(parsedMaxDocs) && parsedMaxDocs >= 10 ? parsedMaxDocs : 5000;
 
 class JsonDatabase {
   constructor(storageDir) {
@@ -104,7 +105,7 @@ class JsonDatabase {
       return items.filter(query);
     }
     return items.filter(item => {
-      return Object.keys(query).every(key => item[key] === query[key]);
+      return Object.keys(query).every(key => Object.hasOwn(item, key) && item[key] === query[key]);
     });
   }
 
@@ -123,7 +124,7 @@ class JsonDatabase {
       return items.find(query) || null;
     }
     return items.find(item => {
-      return Object.keys(query).every(key => item[key] === query[key]);
+      return Object.keys(query).every(key => Object.hasOwn(item, key) && item[key] === query[key]);
     }) || null;
   }
 
@@ -137,9 +138,9 @@ class JsonDatabase {
     let items = this.readCollection(collectionName);
 
     if (items.length >= MAX_COLLECTION_DOCS) {
-      // Reclaim space from stale cancelled or past records before rejecting new writes
+      // Reclaim space from stale appointments older than 30 days before rejecting new writes
       const cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      items = items.filter(item => !(item?.status === 'cancelled' && typeof item?.date === 'string' && item.date < cutoffDate));
+      items = items.filter(item => !(typeof item?.date === 'string' && item.date < cutoffDate));
       if (items.length >= MAX_COLLECTION_DOCS) {
         const capErr = new Error('Storage capacity limit reached. Please try again later.');
         capErr.statusCode = 503;
